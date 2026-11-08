@@ -194,3 +194,18 @@ test("fokus pindah dan tombol lanjut membuka menu", () => {
   assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
   assert.match(html, /aria-modal="true"/);
 });
+
+test("cleanup halaman lama dan cache deploy", () => {
+  assert.equal(existsSync(new URL("../gallery.html", import.meta.url)), false);
+  const vercel = readFileSync(new URL("../vercel.json", import.meta.url), "utf8");
+  assert.match(vercel, /no-store/);
+  assert.match(vercel, /max-age=31536000/);
+});
+
+test("tidak ada sisa tailwind di runtime", () => {
+  const files = ["../index.html", "../css/style.css", "../js/main.js", "../js/core.js", "../js/data.js"];
+  for (const file of files) {
+    const text = readFileSync(new URL(file, import.meta.url), "utf8").toLowerCase();
+    assert.doesNotMatch(text, /tailwind/, file);
+  }
+});
