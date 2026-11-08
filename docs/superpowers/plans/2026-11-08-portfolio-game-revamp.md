@@ -19,7 +19,8 @@
 - Tidak memakai `//` di teks UI. URL dan path file dikecualikan.
 - SFX saja, tanpa BGM. Volume 0.5.
 - Mobile portrait dan desktop didukung.
-- Preload total target di bawah 4 MB. Batas keras test 4.5 MB. Thumbnail dokumenter 480px, poster 720px, SFX 22050 Hz mono.- `prefers-reduced-motion` wajib dihormati.
+- Preload total target di bawah 4 MB. Batas keras test 4.5 MB. Thumbnail dokumenter 340px WebP q52, poster 640px q58, SFX 22050 Hz mono. Ukuran ini dipilih dari pengukuran nyata: 480px/720px q70 menghasilkan 6.7 MB.
+- `prefers-reduced-motion` wajib dihormati.
 - Pinch zoom tidak diblokir.
 - Konten lama dipertahankan: 16 poster, 8 skill, 4 quest, 4 organisasi, 158 foto.
 - Semua path aset harus ada sebelum commit.
@@ -45,7 +46,7 @@
 
 **Interfaces:**
 - Consumes: `assets/gallery_act/*.webp`, poster asli di `assets/`, dan `marco-cake/asset/sound/*.wav`.
-- Produces: thumbnail 480px, poster thumb 720px, SFX dengan nama kebab-case.
+- Produces: thumbnail 340px WebP q52, poster thumb 640px WebP q58, SFX dengan nama kebab-case. Total terukur 3.78 MB.
 
 - [ ] **Step 1: Tulis test aset yang gagal**
 
@@ -62,7 +63,7 @@ Expected: FAIL karena folder `assets/thumbs` belum ada.
 
 - [ ] **Step 3: Implementasi `scripts/build_assets.py`**
 
-Script membaca sumber, resize dengan Pillow (`LANCZOS`), simpan WebP kualitas 70, dan salin SFX dengan nama baru. SFX di-downmix ke mono 22050 Hz 16-bit memakai modul `wave` dan `audioop` sebelum disimpan (sumber 44.1 kHz stereo 2.2 MB).
+Script membaca sumber, resize dengan Pillow (`LANCZOS`) ke lebar 340px (dokumenter) dan 640px (poster), simpan WebP q52 dan q58, dan salin SFX dengan nama baru. SFX di-downmix ke mono 22050 Hz 16-bit memakai modul `wave` dan `audioop` sebelum disimpan (sumber 44.1 kHz stereo 2.2 MB).
 
 | Sumber marco-cake | Tujuan |
 |---|---|

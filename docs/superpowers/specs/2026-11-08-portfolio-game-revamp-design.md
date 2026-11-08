@@ -247,8 +247,9 @@ Layout kunci:
 - Quests: xampp-CLI, Arduino-cli-manager, RFID_absensi, idk-crud.
 - Organisasi: Ketua Bidang TIK, Ketua Bidang Media dan Teknologi OSIS, Sekretaris Ambalan, Aktivitas Kepramukaan.
 - SFX disalin dari `marco-cake/asset/sound`.
-- Thumbnail dibuat dengan Pillow, lebar 480px, WebP kualitas 70.
-- Thumbnail poster lebar 720px.
+- Thumbnail dibuat dengan Pillow, lebar 340px, WebP kualitas 52.
+- Thumbnail poster lebar 640px, WebP kualitas 58.
+- Ukuran ini hasil pengukuran: 480px/720px kualitas 70 menghasilkan 6.7 MB, melewati batas.
 - File asli tidak diubah dan hanya dipakai lightbox.
 
 ## 9. Aksesibilitas
@@ -264,10 +265,11 @@ Layout kunci:
 
 ## 10. Performa
 
-- Preload total target di bawah 4 MB.
-- Thumbnail dokumenter sekitar 2.4 MB.
-- Thumbnail poster dan profil sekitar 1 MB.
-- SFX total di bawah 1 MB.
+- Preload total target di bawah 4 MB, batas keras 4.5 MB.
+- Thumbnail dokumenter sekitar 2.6 MB.
+- Thumbnail poster sekitar 1.1 MB.
+- SFX total sekitar 0.45 MB.
+- Total terukur 3.78 MB.
 - Font memakai `display=swap` dan preconnect.
 - `fetchpriority="high"` untuk aset kritis.
 - Tidak ada CDN runtime.
