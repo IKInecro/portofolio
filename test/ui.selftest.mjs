@@ -149,3 +149,14 @@ test("profile dan tech punya kontrol dua panel", () => {
   assert.match(main, /initProfile/);
   assert.match(main, /initTech/);
 });
+
+test("poster carousel dan lightbox terpasang", () => {
+  assert.match(main, /initPosters/);
+  assert.match(main, /posterPrev/);
+  assert.match(main, /posterNext/);
+  assert.match(main, /posterRail/);
+  assert.match(main, /openLightbox/);
+  assert.match(main, /wrapIndex/);
+  assert.match(html, /role="dialog"/);
+  assert.match(html, /aria-modal="true"/);
+});

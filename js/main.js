@@ -1,6 +1,7 @@
 import { CRITICAL_ASSETS, DOCS, POSTERS, SCREENS, SOUNDS } from "./data.js";
 import {
   buildManifest,
+  formatCounter,
   hashForScreen,
   progressPercent,
   screenFromHash,
@@ -294,17 +295,186 @@ export function initTech() {
   registerEnter("tech", () => setTechTab(techTab));
 }
 
+/* ---------- Poster carousel and lightbox ---------- */
+
+let posterIndex = 0;
+let lightboxItems = [];
+let lightboxIndex = 0;
+let lightboxOpen = false;
+let lastLightboxFocus = null;
+const RAIL_VISIBLE = 7;
+
+export function isLightboxOpen() {
+  return lightboxOpen;
+}
+
+function renderLightbox() {
+  const item = lightboxItems[lightboxIndex];
+  if (!item) return;
+  const image = document.getElementById("lightboxImage");
+  const caption = document.getElementById("lightboxCaption");
+  if (image) {
+    image.src = item.src;
+    image.alt = item.title || "Pratinjau gambar";
+  }
+  if (caption) {
+    caption.textContent = `${formatCounter(lightboxIndex, lightboxItems.length)} ${item.title || ""}`.trim();
+  }
+}
+
+function stepLightbox(delta) {
+  if (!lightboxItems.length) return;
+  lightboxIndex = wrapIndex(lightboxIndex + delta, lightboxItems.length);
+  renderLightbox();
+  playSfx("select");
+}
+
+export function openLightbox(items, index) {
+  if (!items || !items.length) return;
+  lightboxItems = items;
+  lightboxIndex = wrapIndex(index, items.length);
+  lightboxOpen = true;
+  lastLightboxFocus = document.activeElement;
+  const box = document.getElementById("lightbox");
+  if (box) box.hidden = false;
+  renderLightbox();
+  playSfx("open");
+  const close = document.getElementById("lightboxClose");
+  if (close) close.focus({ preventScroll: true });
+}
+
+export function closeLightbox() {
+  if (!lightboxOpen) return;
+  lightboxOpen = false;
+  const box = document.getElementById("lightbox");
+  if (box) box.hidden = true;
+  const image = document.getElementById("lightboxImage");
+  if (image) image.removeAttribute("src");
+  playSfx("back");
+  if (lastLightboxFocus && typeof lastLightboxFocus.focus === "function") {
+    lastLightboxFocus.focus({ preventScroll: true });
+  }
+}
+
+function trapLightboxFocus(event) {
+  const box = document.getElementById("lightbox");
+  if (!box) return;
+  const focusables = [...box.querySelectorAll("button")].filter((el) => !el.hidden);
+  if (!focusables.length) return;
+  const first = focusables[0];
+  const last = focusables[focusables.length - 1];
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+}
+
+function posterItems() {
+  return POSTERS.map((poster) => ({ src: poster.src, title: poster.title }));
+}
+
+function renderRail() {
+  const rail = document.getElementById("posterRail");
+  if (!rail) return;
+  const buttons = [...rail.querySelectorAll(".rail-thumb")];
+  const visible = Math.min(RAIL_VISIBLE, buttons.length);
+  const start = Math.max(0, Math.min(posterIndex - Math.floor(visible / 2), buttons.length - visible));
+  buttons.forEach((button, index) => {
+    button.hidden = index < start || index >= start + visible;
+    button.classList.toggle("is-active", index === posterIndex);
+  });
+}
+
+function renderPoster() {
+  const poster = POSTERS[posterIndex];
+  if (!poster) return;
+  const image = document.getElementById("posterImage");
+  if (image) {
+    image.src = poster.thumb;
+    image.alt = poster.title;
+  }
+  const title = document.getElementById("posterTitle");
+  if (title) title.textContent = poster.title;
+  const counter = document.getElementById("posterCounter");
+  if (counter) counter.textContent = formatCounter(posterIndex, POSTERS.length);
+  renderRail();
+  setPageDots(1, 0);
+}
+
+function stepPoster(delta) {
+  posterIndex = wrapIndex(posterIndex + delta, POSTERS.length);
+  playSfx("page");
+  renderPoster();
+}
+
+export function initPosters() {
+  const rail = document.getElementById("posterRail");
+  if (rail && rail.childElementCount === 0) {
+    POSTERS.forEach((poster, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "rail-thumb";
+      button.dataset.index = String(index);
+      button.setAttribute("aria-label", `Poster ${index + 1}: ${poster.title}`);
+      const image = document.createElement("img");
+      image.src = poster.thumb;
+      image.alt = "";
+      image.loading = "lazy";
+      image.decoding = "async";
+      button.appendChild(image);
+      rail.appendChild(button);
+    });
+  }
+
+  rail?.addEventListener("click", (event) => {
+    const button = event.target.closest(".rail-thumb");
+    if (!button) return;
+    const index = Number(button.dataset.index);
+    if (!Number.isInteger(index) || index === posterIndex) return;
+    posterIndex = index;
+    playSfx("select");
+    renderPoster();
+  });
+
+  document.getElementById("posterPrev")?.addEventListener("click", () => stepPoster(-1));
+  document.getElementById("posterNext")?.addEventListener("click", () => stepPoster(1));
+
+  const openCurrent = () => openLightbox(posterItems(), posterIndex);
+  document.getElementById("posterStage")?.addEventListener("click", openCurrent);
+  document.getElementById("posterFull")?.addEventListener("click", openCurrent);
+
+  document.getElementById("lightboxPrev")?.addEventListener("click", () => stepLightbox(-1));
+  document.getElementById("lightboxNext")?.addEventListener("click", () => stepLightbox(1));
+  document.getElementById("lightboxClose")?.addEventListener("click", closeLightbox);
+  document.getElementById("lightbox")?.addEventListener("click", (event) => {
+    if (event.target === event.currentTarget) closeLightbox();
+  });
+
+  registerArrows("porto", {
+    prev() {
+      stepPoster(-1);
+    },
+    next() {
+      stepPoster(1);
+    },
+  });
+  registerEnter("porto", renderPoster);
+}
+
 initAudio();
 initMenu();
 initProfile();
 initTech();
+initPosters();
 
 /* ---------- Router ---------- */
 
 const arrowHandlers = new Map();
 const enterHandlers = new Map();
 let current = "menu";
-let lightboxOpen = false;
 
 export function registerArrows(screen, handlers) {
   arrowHandlers.set(screen, handlers);
@@ -327,14 +497,6 @@ export function setPageDots(count, index) {
 
 export function currentScreen() {
   return current;
-}
-
-export function isLightboxOpen() {
-  return lightboxOpen;
-}
-
-export function closeLightbox() {
-  lightboxOpen = false;
 }
 
 function screenLabel(screen) {
@@ -428,6 +590,19 @@ function onGlobalKeydown(event) {
       closeLightbox();
     } else {
       back();
+    }
+    return;
+  }
+
+  if (isLightboxOpen()) {
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      stepLightbox(-1);
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      stepLightbox(1);
+    } else if (event.key === "Tab") {
+      trapLightboxFocus(event);
     }
     return;
   }
