@@ -1,5 +1,10 @@
-import { CRITICAL_ASSETS, DOCS, POSTERS, SOUNDS } from "./data.js";
-import { buildManifest, progressPercent } from "./core.js";
+import { CRITICAL_ASSETS, DOCS, POSTERS, SCREENS, SOUNDS } from "./data.js";
+import {
+  buildManifest,
+  hashForScreen,
+  progressPercent,
+  screenFromHash,
+} from "./core.js";
 
 const SFX_KEY = "sfx";
 const SFX_VOLUME = 0.5;
@@ -73,7 +78,6 @@ export function initAudio() {
   if (button) button.addEventListener("click", toggleSfx);
 
   window.addEventListener("pointerdown", unlockAudio, { once: true, passive: true });
-  window.addEventListener("keydown", unlockAudio, { once: true });
 }
 
 function preloadImage(src) {
@@ -201,6 +205,206 @@ export function initPreloader() {
 }
 
 initAudio();
+
+/* ---------- Router ---------- */
+
+const arrowHandlers = new Map();
+let current = "menu";
+let lightboxOpen = false;
+
+export function registerArrows(screen, handlers) {
+  arrowHandlers.set(screen, handlers);
+}
+
+export function currentScreen() {
+  return current;
+}
+
+export function isLightboxOpen() {
+  return lightboxOpen;
+}
+
+export function closeLightbox() {
+  lightboxOpen = false;
+}
+
+function screenLabel(screen) {
+  const entry = SCREENS.find((item) => item.id === screen);
+  return entry ? entry.label : "IKI MARCO";
+}
+
+function focusHeading(element) {
+  const heading = element.querySelector("h1, h2");
+  if (!heading) return;
+  heading.setAttribute("tabindex", "-1");
+  heading.focus({ preventScroll: true });
+}
+
+function updateChrome(screen) {
+  const title = document.getElementById("screenTitle");
+  if (title) title.textContent = screen === "menu" ? "IKI MARCO" : screenLabel(screen);
+  document.body.dataset.screen = screen;
+}
+
+function updateHash(screen, replace) {
+  const hash = hashForScreen(screen);
+  if (window.location.hash === hash) return;
+  if (replace) {
+    window.history.replaceState(null, "", hash);
+  } else {
+    window.history.pushState(null, "", hash);
+  }
+}
+
+function setScreen(next, { silent = false, direction = "forward" } = {}) {
+  const nextEl = document.getElementById(`screen-${next}`);
+  const prevEl = document.getElementById(`screen-${current}`);
+  if (!nextEl) return;
+
+  for (const element of document.querySelectorAll(".screen")) {
+    element.classList.remove("is-leaving");
+    element.setAttribute("aria-hidden", "true");
+  }
+
+  if (prevEl && prevEl !== nextEl) {
+    prevEl.classList.remove("is-active");
+    prevEl.classList.add("is-leaving");
+    window.setTimeout(() => prevEl.classList.remove("is-leaving"), 240);
+  }
+
+  nextEl.classList.add("is-active");
+  nextEl.setAttribute("aria-hidden", "false");
+  current = next;
+  updateChrome(next);
+
+  if (!silent) playSfx(direction === "back" ? "back" : "next");
+  focusHeading(nextEl);
+}
+
+export function go(screen, options = {}) {
+  const { replace = false, silent = false, direction } = options;
+  const target = document.getElementById(`screen-${screen}`) ? screen : "menu";
+  if (target === current) {
+    if (!silent) updateHash(target, replace);
+    return;
+  }
+  const dir = direction || (target === "menu" ? "back" : "forward");
+  setScreen(target, { silent, direction: dir });
+  updateHash(target, replace);
+}
+
+export function back() {
+  if (isLightboxOpen()) {
+    closeLightbox();
+    return;
+  }
+  if (current === "menu") return;
+  go("menu", { direction: "back" });
+}
+
+function routeFromLocation() {
+  const target = screenFromHash(window.location.hash);
+  go(target, { silent: true, replace: true });
+}
+
+function onGlobalKeydown(event) {
+  unlockAudio();
+
+  if (event.key === "Escape") {
+    event.preventDefault();
+    if (isLightboxOpen()) {
+      closeLightbox();
+    } else {
+      back();
+    }
+    return;
+  }
+
+  if (event.key === "Home") {
+    event.preventDefault();
+    go("menu", { direction: "back" });
+    return;
+  }
+
+  if (event.key === "Backspace") {
+    const tag = event.target && event.target.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+    event.preventDefault();
+    back();
+    return;
+  }
+
+  if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+    const handler = arrowHandlers.get(current);
+    if (!handler) return;
+    event.preventDefault();
+    if (event.key === "ArrowLeft") handler.prev();
+    else handler.next();
+  }
+}
+
+function initSwipe() {
+  const deck = document.querySelector(".deck");
+  if (!deck) return;
+  let startX = 0;
+  let startY = 0;
+  let tracking = false;
+
+  deck.addEventListener(
+    "pointerdown",
+    (event) => {
+      if (event.pointerType === "mouse") return;
+      startX = event.clientX;
+      startY = event.clientY;
+      tracking = true;
+    },
+    { passive: true },
+  );
+
+  window.addEventListener(
+    "pointerup",
+    (event) => {
+      if (!tracking) return;
+      tracking = false;
+      const dx = event.clientX - startX;
+      const dy = event.clientY - startY;
+      if (Math.abs(dx) < 44 || Math.abs(dx) <= Math.abs(dy)) return;
+      const handler = arrowHandlers.get(current);
+      if (!handler) return;
+      playSfx("page");
+      if (dx < 0) handler.next();
+      else handler.prev();
+    },
+    { passive: true },
+  );
+}
+
+export function initRouter() {
+  document.getElementById("backToMenu")?.addEventListener("click", back);
+
+  window.addEventListener("keydown", onGlobalKeydown);
+  window.addEventListener("popstate", routeFromLocation);
+  window.addEventListener("hashchange", routeFromLocation);
+  initSwipe();
+
+  const initial = screenFromHash(window.location.hash);
+  for (const element of document.querySelectorAll(".screen")) {
+    element.classList.remove("is-active");
+    element.setAttribute("aria-hidden", "true");
+  }
+  const initialEl = document.getElementById(`screen-${initial}`);
+  if (initialEl) {
+    initialEl.classList.add("is-active");
+    initialEl.setAttribute("aria-hidden", "false");
+  }
+  current = initial;
+  updateChrome(initial);
+  if (window.location.hash !== hashForScreen(initial)) {
+    window.history.replaceState(null, "", hashForScreen(initial));
+  }
+}
+
+initRouter();
 
 initPreloader().then(() => {
   const loader = document.getElementById("loader");

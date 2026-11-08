@@ -118,3 +118,18 @@ test("audio aman sebelum gesture dan tersimpan", () => {
   assert.match(main, /localStorage/);
   assert.match(main, /sfx/);
 });
+
+test("router memakai hash dan satu handler keyboard", () => {
+  assert.match(main, /hashchange/);
+  assert.match(main, /popstate/);
+  assert.equal((main.match(/addEventListener\("keydown"/g) || []).length, 1);
+  assert.match(main, /ArrowLeft/);
+  assert.match(main, /ArrowRight/);
+  assert.match(main, /currentScreen/);
+});
+
+test("escape menghormati lightbox", () => {
+  assert.match(main, /Escape/);
+  assert.match(main, /isLightboxOpen\(\)/);
+  assert.match(main, /back\(\)/);
+});
