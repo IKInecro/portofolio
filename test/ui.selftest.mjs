@@ -160,3 +160,12 @@ test("poster carousel dan lightbox terpasang", () => {
   assert.match(html, /role="dialog"/);
   assert.match(html, /aria-modal="true"/);
 });
+
+test("organization dan dokumenter dipaginasi", () => {
+  assert.match(main, /initOrg/);
+  assert.match(main, /initDocs/);
+  assert.match(main, /docsPerPage/);
+  assert.match(main, /paginate/);
+  assert.match(html, /id="docsGrid"[^>]*data-page="0"/);
+  assert.match(html, /id="docsCounter"/);
+});

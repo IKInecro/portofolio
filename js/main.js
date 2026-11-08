@@ -1,8 +1,12 @@
 import { CRITICAL_ASSETS, DOCS, POSTERS, SCREENS, SOUNDS } from "./data.js";
 import {
   buildManifest,
+  clampPage,
+  docsPerPage,
   formatCounter,
   hashForScreen,
+  pageCount,
+  paginate,
   progressPercent,
   screenFromHash,
   wrapIndex,
@@ -224,12 +228,12 @@ export function initMenu() {
   registerEnter("menu", () => setPageDots(0, -1));
 }
 
-function profileMobile() {
+function isMobileLayout() {
   return window.matchMedia(MOBILE_QUERY).matches;
 }
 
 function renderProfile() {
-  const mobile = profileMobile();
+  const mobile = isMobileLayout();
   if (!mobile) profilePage = 0;
   const pages = document.querySelectorAll("#screen-profile .profile-page");
   pages.forEach((page, index) => {
@@ -242,13 +246,13 @@ export function initProfile() {
   if (!document.getElementById("screen-profile")) return;
   registerArrows("profile", {
     prev() {
-      if (!profileMobile()) return;
+      if (!isMobileLayout()) return;
       profilePage = wrapIndex(profilePage - 1, 2);
       playSfx("page");
       renderProfile();
     },
     next() {
-      if (!profileMobile()) return;
+      if (!isMobileLayout()) return;
       profilePage = wrapIndex(profilePage + 1, 2);
       playSfx("page");
       renderProfile();
@@ -464,11 +468,127 @@ export function initPosters() {
   registerEnter("porto", renderPoster);
 }
 
+/* ---------- Organization and dokumenter ---------- */
+
+let orgPage = 0;
+let docsPage = 0;
+
+function renderOrg() {
+  const cards = [...document.querySelectorAll("#orgGrid .org-card")];
+  if (!cards.length) return;
+  const mobile = isMobileLayout();
+  if (!mobile) orgPage = 0;
+  cards.forEach((card, index) => {
+    card.classList.toggle("is-active", mobile ? index === orgPage : true);
+  });
+  setPageDots(mobile ? cards.length : 1, mobile ? orgPage : 0);
+}
+
+export function initOrg() {
+  const grid = document.getElementById("orgGrid");
+  if (!grid) return;
+  registerArrows("org", {
+    prev() {
+      if (!isMobileLayout()) return;
+      orgPage = wrapIndex(orgPage - 1, 4);
+      playSfx("page");
+      renderOrg();
+    },
+    next() {
+      if (!isMobileLayout()) return;
+      orgPage = wrapIndex(orgPage + 1, 4);
+      playSfx("page");
+      renderOrg();
+    },
+  });
+  registerEnter("org", renderOrg);
+}
+
+function docsLightboxItems() {
+  return DOCS.map((doc) => ({ src: doc.src, title: `Foto ${doc.id}` }));
+}
+
+function renderDocs() {
+  const grid = document.getElementById("docsGrid");
+  if (!grid) return;
+  const perPage = docsPerPage(window.innerWidth);
+  const totalPages = pageCount(DOCS.length, perPage);
+  docsPage = clampPage(docsPage, DOCS.length, perPage);
+  const visible = paginate(DOCS, docsPage, perPage);
+
+  grid.replaceChildren(
+    ...visible.map((doc) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "doc-thumb";
+      button.dataset.index = String(doc.id - 1);
+      button.setAttribute("aria-label", `Buka foto ${doc.id}`);
+      const image = document.createElement("img");
+      image.src = doc.thumb;
+      image.alt = `Dokumenter ${doc.id}`;
+      image.loading = "lazy";
+      image.decoding = "async";
+      button.appendChild(image);
+      return button;
+    }),
+  );
+
+  grid.dataset.page = String(docsPage);
+  const counter = document.getElementById("docsCounter");
+  if (counter) counter.textContent = formatCounter(docsPage, totalPages);
+  setPageDots(0, -1);
+}
+
+export function initDocs() {
+  const grid = document.getElementById("docsGrid");
+  if (!grid) return;
+
+  grid.addEventListener("click", (event) => {
+    const button = event.target.closest(".doc-thumb");
+    if (!button) return;
+    const index = Number(button.dataset.index);
+    if (!Number.isInteger(index)) return;
+    openLightbox(docsLightboxItems(), index);
+  });
+
+  const stepPage = (delta) => {
+    const perPage = docsPerPage(window.innerWidth);
+    const totalPages = pageCount(DOCS.length, perPage);
+    docsPage = wrapIndex(docsPage + delta, totalPages);
+    playSfx("page");
+    renderDocs();
+  };
+
+  document.getElementById("docsPrev")?.addEventListener("click", () => stepPage(-1));
+  document.getElementById("docsNext")?.addEventListener("click", () => stepPage(1));
+
+  registerArrows("dokumenter", {
+    prev() {
+      stepPage(-1);
+    },
+    next() {
+      stepPage(1);
+    },
+  });
+  registerEnter("dokumenter", renderDocs);
+
+  let resizeTimer = 0;
+  window.addEventListener("resize", () => {
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(() => {
+      if (currentScreen() === "dokumenter") renderDocs();
+      if (currentScreen() === "org") renderOrg();
+    }, 150);
+  });
+}
+
 initAudio();
 initMenu();
 initProfile();
 initTech();
 initPosters();
+initOrg();
+initDocs();
 
 /* ---------- Router ---------- */
 

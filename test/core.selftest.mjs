@@ -89,3 +89,8 @@ test("docsPerPage mengikuti breakpoint 1024", () => {
   assert.equal(docsPerPage(1023), 6);
   assert.equal(docsPerPage(390), 6);
 });
+
+test("halaman terakhir dokumenter berisi sisa foto", () => {
+  const items = Array.from({ length: 158 }, (_, i) => i + 1);
+  assert.equal(paginate(items, 15, 10).length, 8);
+});
