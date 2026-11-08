@@ -169,3 +169,28 @@ test("organization dan dokumenter dipaginasi", () => {
   assert.match(html, /id="docsGrid"[^>]*data-page="0"/);
   assert.match(html, /id="docsCounter"/);
 });
+
+test("setiap layar punya label aksesibel", () => {
+  for (const id of ["menu", "profile", "porto", "tech", "org", "dokumenter"]) {
+    const section = html.match(new RegExp(`<section id="screen-${id}"[^>]*>`));
+    assert.ok(section, `section ${id}`);
+    assert.match(section[0], /aria-labelledby="[^"]+"/);
+  }
+});
+
+test("tombol ikon punya aria-label", () => {
+  for (const id of ["posterPrev", "posterNext", "docsPrev", "docsNext", "lightboxPrev", "lightboxNext", "lightboxClose", "pacman"]) {
+    const tag = html.match(new RegExp(`<[^>]*id="${id}"[^>]*>`));
+    assert.ok(tag, `tombol ${id}`);
+    assert.match(tag[0], /aria-label="[^"]+"/);
+  }
+});
+
+test("fokus pindah dan tombol lanjut membuka menu", () => {
+  assert.match(main, /focusHeading/);
+  assert.match(main, /\.focus\(/);
+  assert.match(main, /loaderContinue/);
+  assert.match(main, /go\("menu"\)/);
+  assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
+  assert.match(html, /aria-modal="true"/);
+});

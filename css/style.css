@@ -182,6 +182,18 @@ a {
   margin: 4px 0;
 }
 
+.loader-track::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: var(--progress, 0%);
+  height: 12px;
+  transform: translateY(-50%);
+  background: var(--ink);
+  opacity: 0;
+}
+
 .loader-dots {
   position: absolute;
   left: 0;
@@ -1511,5 +1523,13 @@ a {
 
   .pacman-idle {
     animation: none;
+  }
+
+  .loader-track .pacman {
+    display: none;
+  }
+
+  .loader-track::after {
+    opacity: 1;
   }
 }

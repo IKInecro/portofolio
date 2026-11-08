@@ -165,6 +165,7 @@ export function initPreloader() {
   function renderProgress(done, total) {
     const percent = progressPercent(done, total);
     setPacman(percent);
+    if (track) track.style.setProperty("--progress", `${percent}%`);
     if (percentEl) percentEl.textContent = `${percent}%`;
     if (countEl) countEl.textContent = `${done} / ${total}`;
   }
@@ -176,6 +177,7 @@ export function initPreloader() {
   if (continueBtn) {
     continueBtn.addEventListener("click", () => {
       playSfx("select");
+      go("menu");
       openGate();
     });
   }
