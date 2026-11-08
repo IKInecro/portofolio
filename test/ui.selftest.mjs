@@ -1,8 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+const cssPath = new URL("../css/style.css", import.meta.url);
+const css = existsSync(cssPath) ? readFileSync(cssPath, "utf8") : "";
 
 function visibleText(source) {
   return source
@@ -72,5 +74,32 @@ test("semua layar dan kontrol inti ada", () => {
     "backToMenu",
   ]) {
     assert.match(html, new RegExp(`id="${id}"`), `#${id}`);
+  }
+});
+
+test("css mengunci layout tanpa scroll", () => {
+  assert.match(css, /height:\s*100dvh/);
+  assert.match(css, /html,\s*body\s*\{[^}]*overflow:\s*hidden/);
+  assert.match(css, /overscroll-behavior:\s*none/);
+});
+
+test("css punya breakpoint mobile dan reduced motion", () => {
+  assert.match(css, /@media\s*\(max-width:\s*640px\)/);
+  assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
+});
+
+test("css memakai token warna lengkap", () => {
+  for (const token of ["#FAFAFA", "#111111", "#FACC15", "#FF4D8D", "#0038FF", "#22C55E", "#FF5500"]) {
+    assert.ok(css.toUpperCase().includes(token), token);
+  }
+});
+
+test("css bebas tailwind", () => {
+  assert.doesNotMatch(css.toLowerCase(), /tailwind/);
+});
+
+test("css mendefinisikan kelas inti", () => {
+  for (const cls of [".screen", ".is-active", ".neo-btn", ".neo-card", ".menu-row", ".stage", ".grid-docs", ".page-dots", ".lightbox"]) {
+    assert.ok(css.includes(cls), cls);
   }
 });
