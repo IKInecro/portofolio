@@ -103,3 +103,18 @@ test("css mendefinisikan kelas inti", () => {
     assert.ok(css.includes(cls), cls);
   }
 });
+
+const mainPath = new URL("../js/main.js", import.meta.url);
+const main = existsSync(mainPath) ? readFileSync(mainPath, "utf8") : "";
+
+test("preloader tahan aset gagal", () => {
+  assert.match(main, /Promise\.allSettled/);
+  assert.match(main, /\.catch\(/);
+  assert.match(main, /decode\(\)/);
+});
+
+test("audio aman sebelum gesture dan tersimpan", () => {
+  assert.match(main, /play\(\)\.catch\(/);
+  assert.match(main, /localStorage/);
+  assert.match(main, /sfx/);
+});
