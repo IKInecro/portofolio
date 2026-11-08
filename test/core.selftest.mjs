@@ -1,0 +1,91 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+
+import {
+  buildManifest,
+  clampPage,
+  docsPerPage,
+  formatCounter,
+  hashForScreen,
+  pageCount,
+  paginate,
+  progressPercent,
+  screenFromHash,
+  wrapIndex,
+} from "../js/core.js";
+
+test("pageCount membulatkan ke atas", () => {
+  assert.equal(pageCount(158, 10), 16);
+  assert.equal(pageCount(158, 6), 27);
+  assert.equal(pageCount(10, 10), 1);
+  assert.equal(pageCount(11, 10), 2);
+});
+
+test("clampPage menjaga halaman dalam rentang", () => {
+  assert.equal(clampPage(99, 158, 10), 15);
+  assert.equal(clampPage(-3, 158, 10), 0);
+  assert.equal(clampPage(3, 158, 10), 3);
+  assert.equal(clampPage(0, 0, 10), 0);
+});
+
+test("paginate mengembalikan potongan halaman", () => {
+  const items = Array.from({ length: 158 }, (_, i) => i + 1);
+  const page = paginate(items, 15, 10);
+  assert.equal(page.length, 8);
+  assert.equal(page[0], 151);
+  assert.equal(paginate(items, 0, 10).length, 10);
+  assert.equal(paginate(items, 999, 10).length, 8);
+});
+
+test("wrapIndex berputar dua arah", () => {
+  assert.equal(wrapIndex(-1, 16), 15);
+  assert.equal(wrapIndex(16, 16), 0);
+  assert.equal(wrapIndex(0, 16), 0);
+  assert.equal(wrapIndex(-17, 16), 15);
+  assert.equal(wrapIndex(3, 0), 0);
+});
+
+test("formatCounter memberi padding", () => {
+  assert.equal(formatCounter(2, 16), "03 / 16");
+  assert.equal(formatCounter(0, 2), "01 / 02");
+  assert.equal(formatCounter(0, 158, 3), "001 / 158");
+});
+
+test("screenFromHash menerima berbagai bentuk", () => {
+  assert.equal(screenFromHash("#profile"), "profile");
+  assert.equal(screenFromHash("#/org"), "org");
+  assert.equal(screenFromHash("tech"), "tech");
+  assert.equal(screenFromHash("#nope"), "menu");
+  assert.equal(screenFromHash(""), "menu");
+});
+
+test("hashForScreen selalu memakai prefix pagar", () => {
+  assert.equal(hashForScreen("menu"), "#menu");
+  assert.equal(hashForScreen("org"), "#org");
+  assert.equal(hashForScreen("dokumenter"), "#dokumenter");
+});
+
+test("buildManifest membuang duplikat dan urutan dipertahankan", () => {
+  const manifest = buildManifest({
+    critical: ["a.webp"],
+    posters: ["a.webp", "b.webp"],
+    docs: ["b.webp", "c.webp"],
+    sounds: ["d.wav"],
+  });
+  assert.deepEqual(manifest, ["a.webp", "b.webp", "c.webp", "d.wav"]);
+  assert.deepEqual(buildManifest({}), []);
+});
+
+test("progressPercent aman saat total nol", () => {
+  assert.equal(progressPercent(0, 0), 100);
+  assert.equal(progressPercent(50, 200), 25);
+  assert.equal(progressPercent(158, 158), 100);
+  assert.equal(progressPercent(0, 158), 0);
+});
+
+test("docsPerPage mengikuti breakpoint 1024", () => {
+  assert.equal(docsPerPage(1440), 10);
+  assert.equal(docsPerPage(1024), 10);
+  assert.equal(docsPerPage(1023), 6);
+  assert.equal(docsPerPage(390), 6);
+});

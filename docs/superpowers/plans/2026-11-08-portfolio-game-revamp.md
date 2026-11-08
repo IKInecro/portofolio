@@ -114,7 +114,7 @@ Assertions wajib:
 - `pageCount(158, 10) === 16`
 - `pageCount(158, 6) === 27`
 - `clampPage(99, 158, 10) === 15`
-- `paginate([1..158], 15, 10)` berisi 10 item, item pertama `151`
+- `paginate([1..158], 15, 10)` berisi 8 item, item pertama `151`
 - `wrapIndex(-1, 16) === 15` dan `wrapIndex(16, 16) === 0`
 - `formatCounter(2, 16) === "03 / 16"`
 - `screenFromHash("#profile") === "profile"` dan `screenFromHash("#nope") === "menu"`
