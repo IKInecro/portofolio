@@ -133,3 +133,19 @@ test("escape menghormati lightbox", () => {
   assert.match(main, /isLightboxOpen\(\)/);
   assert.match(main, /back\(\)/);
 });
+
+test("menu memakai listener, bukan onclick inline", () => {
+  assert.doesNotMatch(html, /onclick=/i);
+  assert.match(main, /menuList/);
+  assert.match(main, /addEventListener\("click"/);
+  assert.match(main, /initMenu/);
+});
+
+test("profile dan tech punya kontrol dua panel", () => {
+  assert.match(html, /data-page="0"/);
+  assert.match(html, /data-page="1"/);
+  assert.match(html, /data-tab="skills"/);
+  assert.match(html, /data-tab="quests"/);
+  assert.match(main, /initProfile/);
+  assert.match(main, /initTech/);
+});

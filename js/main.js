@@ -4,6 +4,7 @@ import {
   hashForScreen,
   progressPercent,
   screenFromHash,
+  wrapIndex,
 } from "./core.js";
 
 const SFX_KEY = "sfx";
@@ -204,16 +205,124 @@ export function initPreloader() {
   return gate;
 }
 
+/* ---------- Controllers: menu, profile, tech ---------- */
+
+const MOBILE_QUERY = "(max-width: 640px)";
+let profilePage = 0;
+let techTab = "skills";
+
+export function initMenu() {
+  const list = document.getElementById("menuList");
+  if (!list) return;
+  list.addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-screen]");
+    if (!button) return;
+    playSfx("select");
+    go(button.dataset.screen);
+  });
+  registerEnter("menu", () => setPageDots(0, -1));
+}
+
+function profileMobile() {
+  return window.matchMedia(MOBILE_QUERY).matches;
+}
+
+function renderProfile() {
+  const mobile = profileMobile();
+  if (!mobile) profilePage = 0;
+  const pages = document.querySelectorAll("#screen-profile .profile-page");
+  pages.forEach((page, index) => {
+    page.classList.toggle("is-active", mobile ? index === profilePage : true);
+  });
+  setPageDots(mobile ? pages.length : 1, mobile ? profilePage : 0);
+}
+
+export function initProfile() {
+  if (!document.getElementById("screen-profile")) return;
+  registerArrows("profile", {
+    prev() {
+      if (!profileMobile()) return;
+      profilePage = wrapIndex(profilePage - 1, 2);
+      playSfx("page");
+      renderProfile();
+    },
+    next() {
+      if (!profileMobile()) return;
+      profilePage = wrapIndex(profilePage + 1, 2);
+      playSfx("page");
+      renderProfile();
+    },
+  });
+  registerEnter("profile", renderProfile);
+  window.matchMedia(MOBILE_QUERY).addEventListener("change", renderProfile);
+}
+
+function setTechTab(tab) {
+  techTab = tab === "quests" ? "quests" : "skills";
+  document.querySelectorAll("#techTabs .tab").forEach((button) => {
+    const active = button.dataset.tab === techTab;
+    button.classList.toggle("is-active", active);
+    button.setAttribute("aria-selected", String(active));
+  });
+  document.querySelectorAll("#screen-tech .tech-panel").forEach((panel) => {
+    const active = panel.dataset.panel === techTab;
+    panel.classList.toggle("is-active", active);
+    panel.hidden = !active;
+  });
+  setPageDots(2, techTab === "skills" ? 0 : 1);
+}
+
+export function initTech() {
+  const tabs = document.getElementById("techTabs");
+  if (!tabs) return;
+  tabs.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-tab]");
+    if (!button || button.dataset.tab === techTab) return;
+    playSfx("page");
+    setTechTab(button.dataset.tab);
+  });
+  registerArrows("tech", {
+    prev() {
+      playSfx("page");
+      setTechTab(techTab === "skills" ? "quests" : "skills");
+    },
+    next() {
+      playSfx("page");
+      setTechTab(techTab === "skills" ? "quests" : "skills");
+    },
+  });
+  registerEnter("tech", () => setTechTab(techTab));
+}
+
 initAudio();
+initMenu();
+initProfile();
+initTech();
 
 /* ---------- Router ---------- */
 
 const arrowHandlers = new Map();
+const enterHandlers = new Map();
 let current = "menu";
 let lightboxOpen = false;
 
 export function registerArrows(screen, handlers) {
   arrowHandlers.set(screen, handlers);
+}
+
+export function registerEnter(screen, handler) {
+  enterHandlers.set(screen, handler);
+}
+
+export function setPageDots(count, index) {
+  const dots = document.getElementById("pageDots");
+  if (!dots) return;
+  dots.replaceChildren();
+  for (let i = 0; i < count; i += 1) {
+    const dot = document.createElement("span");
+    dot.className = i === index ? "dot is-active" : "dot";
+    dots.appendChild(dot);
+  }
 }
 
 export function currentScreen() {
@@ -279,6 +388,9 @@ function setScreen(next, { silent = false, direction = "forward" } = {}) {
 
   if (!silent) playSfx(direction === "back" ? "back" : "next");
   focusHeading(nextEl);
+  const enter = enterHandlers.get(next);
+  if (enter) enter();
+  else setPageDots(0, -1);
 }
 
 export function go(screen, options = {}) {
@@ -402,6 +514,8 @@ export function initRouter() {
   if (window.location.hash !== hashForScreen(initial)) {
     window.history.replaceState(null, "", hashForScreen(initial));
   }
+  const enter = enterHandlers.get(initial);
+  if (enter) enter();
 }
 
 initRouter();
