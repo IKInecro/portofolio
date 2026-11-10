@@ -268,3 +268,11 @@ test("porto memakai swapPanel dan lightbox dianimasikan", () => {
   assert.match(css, /lightbox-in/);
   assert.match(main, /app\.inert = true/);
 });
+
+test("tech memakai staggered panel dan filter", () => {
+  const tabBlock = main.match(/function setTechTab\([\s\S]*?\n}/);
+  assert.ok(tabBlock);
+  assert.match(tabBlock[0], /staggerIn/);
+  assert.match(main, /tech-filter-btn/);
+  assert.match(css, /max-width:\s*640px\)[\s\S]*?repeat\(4,\s*minmax\(0,\s*1fr\)\)/);
+});

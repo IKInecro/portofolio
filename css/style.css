@@ -1697,7 +1697,12 @@ body[data-screen="tech"] .page-dot.is-active {
 .tab-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 0;
+  width: fit-content;
+  margin: 0 auto;
+  background: #0d1117;
+  border: 2px solid #30363d;
+  box-shadow: 3px 3px 0 #000;
 }
 
 .tab {
@@ -1708,10 +1713,14 @@ body[data-screen="tech"] .page-dot.is-active {
   letter-spacing: 0.08em;
   background: #161b22;
   color: #8b949e;
-  border: 2px solid #30363d;
-  box-shadow: 2px 2px 0 #000;
+  border: 0;
+  border-right: 2px solid #30363d;
   cursor: pointer;
-  transition: all 0.12s ease;
+  transition: color 0.12s ease, background-color 0.12s ease;
+}
+
+.tab:last-child {
+  border-right: 0;
 }
 
 .tab:hover {
@@ -1722,8 +1731,7 @@ body[data-screen="tech"] .page-dot.is-active {
 .tab.is-active {
   background: #0d1117 !important;
   color: #06B6D4 !important;
-  border-color: #06B6D4 !important;
-  box-shadow: 2px 2px 0 #000, 0 0 10px rgba(6,182,214,0.3) !important;
+  box-shadow: inset 0 -3px 0 #06B6D4 !important;
 }
 
 .tech-panel {
@@ -1738,6 +1746,18 @@ body[data-screen="tech"] .page-dot.is-active {
   min-height: 0;
   overflow: hidden;
   padding: 0 4px 4px 4px;
+  animation: panel-enter var(--t-base) var(--ease-out) both;
+}
+
+@keyframes panel-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* Tech Filter Bar */

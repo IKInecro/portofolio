@@ -23,6 +23,7 @@ import {
 import {
   isNavLocked,
   lockNav,
+  pulse,
   staggerIn,
   swapPanel,
   transitionScreen,
@@ -468,6 +469,8 @@ function setTechTab(tab) {
     panel.classList.toggle("is-active", active);
     panel.hidden = !active;
   });
+  const nextPanel = document.querySelector(`#screen-tech .tech-panel[data-panel="${techTab}"]`);
+  staggerIn(nextPanel, ".tech-icon-card, .quest-card", 8);
   setPageDots(2, techTab === "skills" ? 0 : 1);
 }
 
@@ -496,6 +499,8 @@ export function initTech() {
         const match = f === "all" || card.dataset.category === f;
         card.style.display = match ? "" : "none";
       });
+      pulse(btn);
+      staggerIn(document.getElementById("skillGrid"), ".tech-icon-card", 8);
     });
   }
 
