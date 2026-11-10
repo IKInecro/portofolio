@@ -24,6 +24,7 @@ import {
   isNavLocked,
   lockNav,
   staggerIn,
+  swapPanel,
   transitionScreen,
   unlockNav,
 } from "./motion.js";
@@ -637,7 +638,7 @@ function renderPoster() {
 function stepPoster(delta) {
   posterIndex = wrapIndex(posterIndex + delta, POSTERS.length);
   playSfx("page");
-  renderPoster();
+  return swapPanel(document.getElementById("posterStage"), renderPoster, { x: delta * 22 });
 }
 
 export function initPosters() {
@@ -664,9 +665,10 @@ export function initPosters() {
     if (!button) return;
     const index = Number(button.dataset.index);
     if (!Number.isInteger(index) || index === posterIndex) return;
+    const delta = index > posterIndex ? 1 : -1;
     posterIndex = index;
     playSfx("select");
-    renderPoster();
+    swapPanel(document.getElementById("posterStage"), renderPoster, { x: delta * 22 });
   });
 
   document.getElementById("posterPrev")?.addEventListener("click", () => stepPoster(-1));

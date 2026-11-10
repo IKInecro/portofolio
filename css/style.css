@@ -2466,6 +2466,21 @@ body[data-screen="tech"] .page-dot.is-active {
   z-index: 2;
 }
 
+@keyframes lightbox-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.lightbox:not([hidden]) .lightbox-figure {
+  animation: lightbox-in var(--t-base) var(--ease-out) both;
+}
+
 /* ---------- Motion ---------- */
 
 @keyframes screen-in {

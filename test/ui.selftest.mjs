@@ -262,3 +262,9 @@ test("profile memakai stagger saat masuk", () => {
   assert.ok(block);
   assert.match(block[0], /staggerIn/);
 });
+
+test("porto memakai swapPanel dan lightbox dianimasikan", () => {
+  assert.match(main, /swapPanel/);
+  assert.match(css, /lightbox-in/);
+  assert.match(main, /app\.inert = true/);
+});
