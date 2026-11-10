@@ -336,6 +336,8 @@ function renderProfile() {
   const page0 = document.querySelector('#screen-profile .profile-page[data-page="0"]');
   if (page0) page0.classList.add("is-active");
   setPageDots(1, 0);
+  staggerIn(document.querySelector(".profile-intro"), ":scope > *", 6);
+  staggerIn(document.querySelector(".profile-card-socials"), ".social-icon-btn", 4);
 }
 
 export function initProfile() {

@@ -256,3 +256,9 @@ test("menu punya nomor urut dan fokus terlihat", () => {
   assert.equal((html.match(/class="menu-index"/g) || []).length, 5);
   assert.match(css, /:focus-visible\s*\{[^}]*outline:\s*3px solid/);
 });
+
+test("profile memakai stagger saat masuk", () => {
+  const block = main.match(/function renderProfile\(\)[\s\S]*?\n}/);
+  assert.ok(block);
+  assert.match(block[0], /staggerIn/);
+});
