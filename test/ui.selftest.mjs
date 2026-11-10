@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
@@ -13,7 +14,7 @@ function visibleText(source) {
 }
 
 test("shell punya loader dan app", () => {
-  for (const id of ["loader", "app", "pacman", "loaderTrack", "loaderPercent", "loaderContinue"]) {
+  for (const id of ["loader", "app", "ghost", "loaderPercent", "loaderContinue"]) {
     assert.match(html, new RegExp(`id="${id}"`), `#${id}`);
   }
 });
@@ -81,6 +82,11 @@ test("css mengunci layout tanpa scroll", () => {
   assert.match(css, /height:\s*100dvh/);
   assert.match(css, /html,\s*body\s*\{[^}]*overflow:\s*hidden/);
   assert.match(css, /overscroll-behavior:\s*none/);
+});
+
+test("tech stack tidak scroll dan kartu tidak bertumpuk", () => {
+  assert.doesNotMatch(css, /\.tech-panel\.is-active\s*\{[^}]*overflow-y:\s*auto/);
+  assert.match(css, /\.tech-inventory-grid\s*\{[^}]*grid-auto-rows:\s*minmax\(0,\s*1fr\)/);
 });
 
 test("css punya breakpoint mobile dan reduced motion", () => {
@@ -179,11 +185,13 @@ test("setiap layar punya label aksesibel", () => {
 });
 
 test("tombol ikon punya aria-label", () => {
-  for (const id of ["posterPrev", "posterNext", "docsPrev", "docsNext", "lightboxPrev", "lightboxNext", "lightboxClose", "pacman"]) {
+  for (const id of ["posterPrev", "posterNext", "docsPrev", "docsNext", "lightboxPrev", "lightboxNext", "lightboxClose", "orgPrev", "orgNext"]) {
     const tag = html.match(new RegExp(`<[^>]*id="${id}"[^>]*>`));
     assert.ok(tag, `tombol ${id}`);
     assert.match(tag[0], /aria-label="[^"]+"/);
   }
+  // Ghost punya aria-label
+  assert.match(html, /id="ghost"[^>]*aria-label/, "ghost aria-label");
 });
 
 test("fokus pindah dan tombol lanjut membuka menu", () => {
@@ -207,5 +215,32 @@ test("tidak ada sisa tailwind di runtime", () => {
   for (const file of files) {
     const text = readFileSync(new URL(file, import.meta.url), "utf8").toLowerCase();
     assert.doesNotMatch(text, /tailwind/, file);
+  }
+});
+
+test("main.js berjalan di DOM stub", () => {
+  const script = new URL("./main.runtime.mjs", import.meta.url).pathname;
+  const run = spawnSync(process.execPath, [script], { encoding: "utf8", timeout: 15000 });
+  assert.equal(run.status, 0, run.stderr || run.stdout);
+});
+
+test("loader hilang dari tab order dan tablet memakai grid 2x3", () => {
+  assert.match(css, /\.loader\[hidden\]\s*\{[^}]*display:\s*none/);
+  assert.match(css, /@media\s*\(max-width:\s*1023px\)/);
+  assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*display:\s*none/);
+});
+
+test("data konten dipakai oleh main.js", () => {
+  assert.match(main, /renderSkills/);
+  assert.match(main, /renderQuests/);
+  assert.match(main, /renderOrgs/);
+  assert.match(main, /SKILLS/);
+  assert.match(main, /QUESTS/);
+  assert.match(main, /ORGS/);
+});
+
+test("css punya token motion", () => {
+  for (const token of ["--t-fast", "--t-base", "--t-slow", "--ease-out", "--ease-spring"]) {
+    assert.match(css, new RegExp(token.replace("-", "\\-")));
   }
 });
