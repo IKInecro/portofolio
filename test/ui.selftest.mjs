@@ -251,3 +251,8 @@ test("router memakai motion director dan nav lock", () => {
   assert.match(main, /isNavLocked/);
   assert.match(main, /staggerIn/);
 });
+
+test("menu punya nomor urut dan fokus terlihat", () => {
+  assert.equal((html.match(/class="menu-index"/g) || []).length, 5);
+  assert.match(css, /:focus-visible\s*\{[^}]*outline:\s*3px solid/);
+});

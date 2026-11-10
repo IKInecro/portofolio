@@ -272,6 +272,7 @@ export function initMenu() {
   registerEnter("menu", () => {
     setPageDots(0, -1);
     highlightRow(0);
+    staggerIn(list, ".menu-row", 5);
   });
 
   // Glitch headline interactivity (hover & loop) dari portofolio lama

@@ -30,9 +30,9 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-*:focus,
-*:focus-visible {
-  outline: none !important;
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
 }
 
 html,
@@ -64,12 +64,8 @@ a {
   color: inherit;
 }
 
-:focus {
-  outline: none !important;
-}
-
-:focus-visible {
-  outline: none !important;
+:focus:not(:focus-visible) {
+  outline: none;
 }
 
 h1:focus, h2:focus, h3:focus, h4:focus, h5:focus, h6:focus,
@@ -470,6 +466,7 @@ h1:focus, h2:focus, h3:focus, h4:focus, h5:focus, h6:focus,
   height: 100dvh;
   max-height: 100dvh;
   overflow: hidden;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 
 body[data-screen="menu"] .app {
@@ -823,28 +820,31 @@ body[data-screen="tech"] .page-dot.is-active {
 }
 
 #menuHeading.brutal-headline {
-  font-size: clamp(3.8rem, 10.5vw, 7.8rem);
-  text-align: center;
+  font-size: clamp(3rem, 6.5vw, 6.2rem);
+  line-height: 0.92;
+  text-align: left;
   margin: 0;
 }
 
 .menu-stage {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-content: center;
   align-items: center;
-  width: min(580px, 92vw);
+  gap: clamp(24px, 5vw, 72px);
+  width: min(1100px, 94vw);
   height: 100%;
   max-height: 100%;
   position: relative;
   z-index: 2;
-  padding: clamp(44px, 8vh, 76px) 0 clamp(20px, 4vh, 40px);
+  padding: clamp(32px, 6vh, 64px) 0;
 }
 
 .menu-head {
-  text-align: center;
+  text-align: left;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
   width: 100%;
   flex-shrink: 0;
@@ -855,17 +855,17 @@ body[data-screen="tech"] .page-dot.is-active {
   flex-direction: column;
   gap: clamp(9px, 1.6vh, 14px);
   width: 100%;
-  margin-top: auto;
-  margin-bottom: auto;
+  margin: 0;
 }
 
 .menu-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: center;
-  text-align: center;
+  gap: clamp(10px, 1.6vw, 18px);
+  text-align: left;
   min-height: clamp(52px, 8vh, 68px);
-  padding: 0 clamp(16px, 3vw, 28px);
+  padding: 0 clamp(14px, 2.2vw, 24px);
   background: var(--white);
   border: var(--line);
   box-shadow: 6px 6px 0 var(--ink);
@@ -875,13 +875,42 @@ body[data-screen="tech"] .page-dot.is-active {
   will-change: transform, box-shadow, border-color;
 }
 
+.menu-index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.3em;
+  padding: 3px 5px;
+  font-family: var(--font-mono);
+  font-size: clamp(10px, 1.3vh, 12px);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--blue);
+  border: 2px solid currentColor;
+  transition: background-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
+}
+
+.menu-arrow {
+  font-size: clamp(16px, 2.4vh, 22px);
+  font-weight: 700;
+  line-height: 1;
+  transition: transform var(--t-fast) var(--ease-out);
+}
+
+.menu-row:hover .menu-arrow,
+.menu-row:focus-visible .menu-arrow,
+.menu-row.is-focused .menu-arrow {
+  transform: translateX(4px);
+}
+
 .menu-row:hover,
 .menu-row:focus-visible,
 .menu-row.is-focused {
   background: var(--yellow);
   transform: translate(-3px, -3px);
   box-shadow: 9px 9px 0 var(--ink);
-  outline: none;
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
 }
 
 .menu-row:active {
@@ -2518,19 +2547,35 @@ body[data-screen="tech"] .page-dot.is-active {
   }
 
   .menu-stage {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: clamp(10px, 2vh, 18px);
     width: 100%;
     height: 100%;
-    padding: clamp(32px, 6vh, 48px) 0 clamp(16px, 3vh, 28px);
+    padding: clamp(20px, 4vh, 32px) 0 clamp(12px, 3vh, 24px);
   }
 
   .menu-head {
+    align-items: center;
     margin-bottom: 0;
+    text-align: center;
+  }
+
+  #menuHeading.brutal-headline {
+    font-size: clamp(2.6rem, 13vw, 3.6rem);
+    text-align: center;
   }
 
   .menu-row {
     min-height: 50px;
-    padding: 0 14px;
+    padding: 0 12px;
     box-shadow: 4px 4px 0 var(--ink);
+  }
+
+  .menu-index {
+    font-size: 9px;
+    padding: 2px 4px;
   }
 
   .menu-label {
@@ -2824,6 +2869,28 @@ body[data-screen="tech"] .page-dot.is-active {
 
 /* Layar pendek / ponsel landscape: ringkas tanpa scroll */
 @media (max-height: 520px) {
+  .menu-stage {
+    gap: 6px;
+    padding: 8px 0;
+  }
+
+  #menuHeading.brutal-headline {
+    font-size: clamp(1.9rem, 5vh, 2.6rem);
+  }
+
+  .menu-list {
+    gap: 5px;
+  }
+
+  .menu-row {
+    min-height: 38px;
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+
+  .menu-label {
+    font-size: 15px;
+  }
+
   #screen-tech .screen-head {
     display: none;
   }
