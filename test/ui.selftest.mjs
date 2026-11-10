@@ -276,3 +276,9 @@ test("tech memakai staggered panel dan filter", () => {
   assert.match(main, /tech-filter-btn/);
   assert.match(css, /max-width:\s*640px\)[\s\S]*?repeat\(4,\s*minmax\(0,\s*1fr\)\)/);
 });
+
+test("org dan dokumenter memakai transisi halaman", () => {
+  assert.match(main, /function renderDocs[\s\S]*?staggerIn/);
+  assert.match(main, /stepOrg[\s\S]*?swapPanel/);
+  assert.match(main, /stepPage[\s\S]*?swapPanel/);
+});

@@ -2503,28 +2503,6 @@ body[data-screen="tech"] .page-dot.is-active {
 
 /* ---------- Motion ---------- */
 
-@keyframes screen-in {
-  from {
-    opacity: 0;
-    transform: translateX(7%);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes screen-out {
-  from {
-    opacity: 1;
-    transform: translateX(0);
-  }
-  to {
-    opacity: 0;
-    transform: translateX(-7%);
-  }
-}
-
 @keyframes scan-flash {
   from { opacity: 0.8; }
   to { opacity: 0; }
@@ -2878,8 +2856,19 @@ body[data-screen="tech"] .page-dot.is-active {
 
   .org-card.is-active {
     display: grid;
-    animation: screen-in 0.2s ease-out both;
+    animation: org-in var(--t-base) var(--ease-out) both;
   }
+
+@keyframes org-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) rotate(-1.2deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(0);
+  }
+}
 
   .org-photo {
     min-height: 160px;

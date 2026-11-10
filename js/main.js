@@ -714,6 +714,7 @@ function renderOrg() {
   cards.forEach((card, index) => {
     card.classList.toggle("is-active", mobile ? index === orgPage : true);
   });
+  staggerIn(document.getElementById("orgGrid"), ".org-card", 4);
   setPageDots(mobile ? cards.length : 1, mobile ? orgPage : 0);
   const counter = document.getElementById("orgCounter");
   if (counter) counter.textContent = formatCounter(orgPage, cards.length);
@@ -727,7 +728,7 @@ export function initOrg() {
     if (!isMobileLayout()) return;
     orgPage = wrapIndex(orgPage + delta, 4);
     playSfx("page");
-    renderOrg();
+    return swapPanel(grid, renderOrg, { x: delta * 22 });
   }
 
   registerArrows("org", {
@@ -772,6 +773,7 @@ function renderDocs() {
   grid.dataset.page = String(docsPage);
   const counter = document.getElementById("docsCounter");
   if (counter) counter.textContent = formatCounter(docsPage, totalPages);
+  staggerIn(grid, ".doc-thumb", 8);
   setPageDots(0, -1);
 }
 
@@ -792,7 +794,7 @@ export function initDocs() {
     const totalPages = pageCount(DOCS.length, perPage);
     docsPage = wrapIndex(docsPage + delta, totalPages);
     playSfx("page");
-    renderDocs();
+    return swapPanel(grid, renderDocs, { x: delta * 22 });
   };
 
   document.getElementById("docsPrev")?.addEventListener("click", () => stepPage(-1));
