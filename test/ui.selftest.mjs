@@ -244,3 +244,10 @@ test("css punya token motion", () => {
     assert.match(css, new RegExp(token.replace("-", "\\-")));
   }
 });
+
+test("router memakai motion director dan nav lock", () => {
+  assert.match(main, /from "\.\/motion\.js"/);
+  assert.match(main, /transitionScreen/);
+  assert.match(main, /isNavLocked/);
+  assert.match(main, /staggerIn/);
+});
