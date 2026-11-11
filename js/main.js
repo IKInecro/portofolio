@@ -992,6 +992,17 @@ function onGlobalKeydown(event) {
     return;
   }
 
+  if (
+    (event.key === "Enter" || event.key === " ") &&
+    current === "porto" &&
+    event.target &&
+    event.target.id === "posterStage"
+  ) {
+    event.preventDefault();
+    openLightbox(posterItems(), posterIndex);
+    return;
+  }
+
   if (event.key === "Backspace") {
     const tag = event.target && event.target.tagName;
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;

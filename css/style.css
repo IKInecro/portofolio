@@ -3118,6 +3118,33 @@ body[data-screen="tech"] .page-dot.is-active {
   }
 }
 
+@media (hover: none) {
+  .neo-btn:hover,
+  .chrome-btn:hover,
+  .bio-card:hover,
+  .pill-card:hover,
+  .social-icon-btn:hover,
+  .quest-card:hover,
+  .org-card:hover,
+  .stage-arrow:hover,
+  .tech-icon-card:hover {
+    transform: none;
+  }
+
+  .menu-row:hover:not(.is-focused) {
+    background: var(--white);
+    box-shadow: 6px 6px 0 var(--ink);
+    transform: none;
+  }
+
+  .menu-row:hover:not(.is-focused) .menu-arrow,
+  .profile-img-box:hover img,
+  .org-card:hover .org-photo img,
+  .doc-thumb:hover img {
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

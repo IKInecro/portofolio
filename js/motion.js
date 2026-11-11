@@ -40,6 +40,14 @@ function animate(element, frames, options) {
   }
 }
 
+function settle(animation, limit = 500) {
+  if (!animation) return Promise.resolve();
+  return Promise.race([
+    animation.finished.catch(() => {}),
+    new Promise((resolve) => setTimeout(resolve, limit)),
+  ]);
+}
+
 export async function transitionScreen(prevEl, nextEl, direction = "forward") {
   if (!motionAllowed()) return;
   const { enterX, exitX } = screenMotion(direction);
@@ -66,10 +74,7 @@ export async function transitionScreen(prevEl, nextEl, direction = "forward") {
     options,
   );
 
-  const jobs = [out?.finished, enter?.finished]
-    .filter(Boolean)
-    .map((job) => job.catch(() => {}));
-  if (jobs.length) await Promise.all(jobs);
+  await Promise.all([settle(out), settle(enter)]);
 
   out?.cancel();
   enter?.cancel();
@@ -109,9 +114,7 @@ export async function swapPanel(element, update, { x = 0, y = 8 } = {}) {
     ],
     { duration: 120, easing: "ease-in", fill: "both" },
   );
-  try {
-    await out?.finished;
-  } catch {}
+  await settle(out, 300);
   out?.cancel();
 
   update?.();
@@ -128,14 +131,12 @@ export async function swapPanel(element, update, { x = 0, y = 8 } = {}) {
       fill: "both",
     },
   );
-  try {
-    await enter?.finished;
-  } catch {}
+  await settle(enter, 400);
   enter?.cancel();
 }
 
 export function pulse(element) {
-  if (!element) return;
+  if (!element || !motionAllowed()) return;
   animate(
     element,
     [

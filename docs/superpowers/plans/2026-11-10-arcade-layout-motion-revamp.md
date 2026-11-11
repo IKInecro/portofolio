@@ -52,7 +52,7 @@
   - `swapPanel(element, update: () => void, options?: { x?: number, y?: number }) -> Promise<void>`
   - `pulse(element) -> void`
 
-- [ ] **Step 1: Tulis test motion yang gagal**
+- [x] **Step 1: Tulis test motion yang gagal**
 
 Buat `test/motion.selftest.mjs`:
 
@@ -117,12 +117,12 @@ test("css punya token motion", () => {
 });
 ```
 
-- [ ] **Step 2: Jalankan test, pastikan gagal**
+- [x] **Step 2: Jalankan test, pastikan gagal**
 
 Run: `node test/motion.selftest.mjs && node test/ui.selftest.mjs`
 Expected: FAIL karena `js/motion.js` belum ada / token belum ada.
 
-- [ ] **Step 3: Implementasikan `js/motion.js`**
+- [x] **Step 3: Implementasikan `js/motion.js`**
 
 Implementasi wajib memakai nilai persis: `enterX`/`exitX` dari test, durasi layar 300ms, durasi masuk panel 220ms, stagger step 35ms, dan `limit` default 8.
 
@@ -133,7 +133,7 @@ Aturan implementasi:
 - `swapPanel` animasi keluar `opacity 1 -> 0` + `translate(x/2, y/2)`, jalankan `update()`, lalu animasi masuk. Bila animasi tidak tersedia, tetap jalankan `update()`.
 - `pulse` memakai `element.animate` scale `1 -> 0.96 -> 1` selama 140ms; no-op tanpa API.
 
-- [ ] **Step 4: Tambahkan token dan bersihkan animasi layar lama di CSS**
+- [x] **Step 4: Tambahkan token dan bersihkan animasi layar lama di CSS**
 
 Di `:root` tambahkan:
 
@@ -148,12 +148,12 @@ Di `:root` tambahkan:
 
 Hapus `animation: screen-in ...` dari `.screen.is-active` dan `animation: screen-out ...` dari `.screen.is-leaving`. Hapus keyframes `screen-in`/`screen-out` hanya jika tidak dipakai selector lain.
 
-- [ ] **Step 5: Jalankan test, pastikan lulus**
+- [x] **Step 5: Jalankan test, pastikan lulus**
 
 Run: `node test/motion.selftest.mjs && node test/ui.selftest.mjs`
 Expected: PASS.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add js/motion.js css/style.css test/motion.selftest.mjs test/ui.selftest.mjs
@@ -172,7 +172,7 @@ git commit -m "feat: tambah motion director dan token animasi"
 - Consumes: semua API dari Task 1.
 - Produces: `setScreen` menjadi async dan mengunci navigasi; `go()` mengembalikan Promise.
 
-- [ ] **Step 1: Tulis test integrasi router yang gagal**
+- [x] **Step 1: Tulis test integrasi router yang gagal**
 
 Tambahkan ke `test/ui.selftest.mjs`:
 
@@ -185,12 +185,12 @@ test("router memakai motion director dan nav lock", () => {
 });
 ```
 
-- [ ] **Step 2: Jalankan test, pastikan gagal**
+- [x] **Step 2: Jalankan test, pastikan gagal**
 
 Run: `node test/ui.selftest.mjs`
 Expected: FAIL karena `main.js` belum mengimpor `motion.js`.
 
-- [ ] **Step 3: Implementasikan integrasi router**
+- [x] **Step 3: Implementasikan integrasi router**
 
 Perubahan `js/main.js`:
 - Import `transitionScreen`, `staggerIn`, `isNavLocked`, `lockNav`, `unlockNav`, `pulse` dari `./motion.js`.
@@ -204,16 +204,16 @@ Perubahan `js/main.js`:
 - `onGlobalKeydown` dan `initSwipe` return lebih awal saat `isNavLocked()`.
 - `initRouter` tetap memakai jalur langsung tanpa animasi untuk layar awal.
 
-- [ ] **Step 4: Jalankan test runtime dan UI**
+- [x] **Step 4: Jalankan test runtime dan UI**
 
 Run: `node test/main.runtime.mjs && node test/ui.selftest.mjs`
 Expected: PASS. Bila stub DOM kurang, tambahkan hanya method yang dibutuhkan ke stub, jangan mengubah perilaku produksi.
 
-- [ ] **Step 5: Verifikasi manual cepat**
+- [x] **Step 5: Verifikasi manual cepat**
 
 Buka `index.html`, klik menu cepat berkali-kali, lalu back. Expected: hanya satu layar aktif, tidak ada error konsol, hash kembali benar.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add js/main.js test/ui.selftest.mjs test/main.runtime.mjs
@@ -234,7 +234,7 @@ git commit -m "feat: animasikan perpindahan layar dan kunci navigasi"
 - Consumes: `staggerIn` dari Task 1.
 - Produces: menu row punya `.menu-index` dan `.menu-arrow`; `initMenu` animasi stagger 5 baris.
 
-- [ ] **Step 1: Tulis test markup dan fokus yang gagal**
+- [x] **Step 1: Tulis test markup dan fokus yang gagal**
 
 Tambahkan ke `test/ui.selftest.mjs`:
 
@@ -245,12 +245,12 @@ test("menu punya nomor urut dan fokus terlihat", () => {
 });
 ```
 
-- [ ] **Step 2: Jalankan test, pastikan gagal**
+- [x] **Step 2: Jalankan test, pastikan gagal**
 
 Run: `node test/ui.selftest.mjs`
 Expected: FAIL karena `.menu-index` dan outline fokus belum ada.
 
-- [ ] **Step 3: Ubah markup menu**
+- [x] **Step 3: Ubah markup menu**
 
 Untuk setiap `.menu-row`, tambahkan sebelum `.menu-label`:
 
@@ -264,7 +264,7 @@ Gunakan `01` sampai `05` berurutan. Tambahkan setelah label:
 <span class="menu-arrow" aria-hidden="true">→</span>
 ```
 
-- [ ] **Step 4: Recompose shell dan menu di CSS**
+- [x] **Step 4: Recompose shell dan menu di CSS**
 
 - Kembalikan fokus terlihat: hapus aturan global yang mematikan `outline`, lalu tambahkan `:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }`.
 - `.menu-stage` desktop menjadi grid dua kolom: judul kiri, daftar kanan; `max-width` sekitar 1100px.
@@ -274,7 +274,7 @@ Gunakan `01` sampai `05` berurutan. Tambahkan setelah label:
 - Mobile ≤640px: satu kolom, judul di atas, lima baris tetap muat 320×568.
 - Tambahkan padding `env(safe-area-inset-*)` pada `.app` atau `.chrome` tanpa mengubah `100dvh`.
 
-- [ ] **Step 5: Animasi masuk menu**
+- [x] **Step 5: Animasi masuk menu**
 
 Di `registerEnter("menu", ...)` pada `initMenu`, setelah `highlightRow(0)`, panggil:
 
@@ -282,14 +282,14 @@ Di `registerEnter("menu", ...)` pada `initMenu`, setelah `highlightRow(0)`, pang
 staggerIn(list, ".menu-row", 5);
 ```
 
-- [ ] **Step 6: Jalankan test dan verifikasi layout**
+- [x] **Step 6: Jalankan test dan verifikasi layout**
 
 Run: `node test/ui.selftest.mjs`
 Expected: PASS.
 
 Verifikasi browser di 320×568 dan 1280×720: menu tidak scroll, lima baris terlihat, fokus keyboard terlihat.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add index.html css/style.css js/main.js test/ui.selftest.mjs
@@ -309,7 +309,7 @@ git commit -m "feat: compose ulang shell dan menu arcade"
 - Consumes: `staggerIn` dari Task 1.
 - Produces: `renderProfile()` animasi stagger untuk intro dan sosial.
 
-- [ ] **Step 1: Tulis test yang gagal**
+- [x] **Step 1: Tulis test yang gagal**
 
 Tambahkan ke `test/ui.selftest.mjs`:
 
@@ -321,12 +321,12 @@ test("profile memakai stagger saat masuk", () => {
 });
 ```
 
-- [ ] **Step 2: Jalankan test, pastikan gagal**
+- [x] **Step 2: Jalankan test, pastikan gagal**
 
 Run: `node test/ui.selftest.mjs`
 Expected: FAIL karena `renderProfile` belum memanggil `staggerIn`.
 
-- [ ] **Step 3: Recompose CSS profile**
+- [x] **Step 3: Recompose CSS profile**
 
 - Desktop: `.profile-stage` grid `clamp(240px, 26vw, 320px) minmax(0, 1fr)` dengan gap konsisten.
 - Tambahkan aksen sudut pada `#profileCard` memakai pseudo-element, tanpa teks baru.
@@ -334,7 +334,7 @@ Expected: FAIL karena `renderProfile` belum memanggil `staggerIn`.
 - Mobile ≤640px: satu kolom, kartu foto lebih ringkas, bio tetap terbaca, dua pill tetap terlihat.
 - Jangan mengubah struktur data atau menambah teks.
 
-- [ ] **Step 4: Animasi masuk profile**
+- [x] **Step 4: Animasi masuk profile**
 
 Di `renderProfile()` setelah `setPageDots(1, 0)`, panggil:
 
@@ -343,14 +343,14 @@ staggerIn(document.querySelector(".profile-intro"), ":scope > *", 6);
 staggerIn(document.querySelector(".profile-card-socials"), ".social-icon-btn", 4);
 ```
 
-- [ ] **Step 5: Jalankan test dan verifikasi**
+- [x] **Step 5: Jalankan test dan verifikasi**
 
 Run: `node test/ui.selftest.mjs`
 Expected: PASS.
 
 Verifikasi 360×640 dan 1280×720: tidak scroll, kartu tidak menutupi bio, sosial tetap terlihat.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add css/style.css js/main.js test/ui.selftest.mjs
@@ -370,7 +370,7 @@ git commit -m "feat: compose ulang profil dan entrance stagger"
 - Consumes: `swapPanel` dari Task 1.
 - Produces: ganti poster memakai `swapPanel(stage, renderPoster, { x: delta * 22 })`.
 
-- [ ] **Step 1: Tulis test yang gagal**
+- [x] **Step 1: Tulis test yang gagal**
 
 Tambahkan ke `test/ui.selftest.mjs`:
 
@@ -382,30 +382,30 @@ test("porto memakai swapPanel dan lightbox dianimasikan", () => {
 });
 ```
 
-- [ ] **Step 2: Jalankan test, pastikan gagal**
+- [x] **Step 2: Jalankan test, pastikan gagal**
 
 Run: `node test/ui.selftest.mjs`
 Expected: FAIL karena `swapPanel` dan keyframe `lightbox-in` belum ada.
 
-- [ ] **Step 3: Implementasikan transisi poster**
+- [x] **Step 3: Implementasikan transisi poster**
 
 - `stepPoster(delta)` menjadi async; setelah `posterIndex` berubah dan SFX diputar, panggil `await swapPanel(document.getElementById("posterStage"), renderPoster, { x: delta * 22 })`.
 - Rail click: bungkus `renderPoster()` dengan `swapPanel` dan arah `x` sesuai `index > posterIndex ? 22 : -22`.
 
-- [ ] **Step 4: Animasi lightbox dan rapikan stage**
+- [x] **Step 4: Animasi lightbox dan rapikan stage**
 
 - Tambahkan keyframe `lightbox-in`: `opacity 0 -> 1`, `transform scale(0.94) -> 1`.
 - Terapkan pada `#lightbox:not([hidden]) .lightbox-figure` dengan durasi `--t-base` dan `--ease-out`.
 - Rapikan stage Porto: caption/HUD sejajar, rail tidak menutupi stage, panah tetap terlihat di mobile.
 
-- [ ] **Step 5: Jalankan test dan verifikasi**
+- [x] **Step 5: Jalankan test dan verifikasi**
 
 Run: `node test/ui.selftest.mjs`
 Expected: PASS.
 
 Verifikasi 360×640 dan 1280×720: next/prev poster bergerak, lightbox buka/tutup tanpa sisa `opacity: 0`.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add js/main.js css/style.css test/ui.selftest.mjs
@@ -425,7 +425,7 @@ git commit -m "feat: animasikan poster dan lightbox"
 - Consumes: `staggerIn`, `motionAllowed` dari Task 1.
 - Produces: `setTechTab` animasi panel; filter memanggil stagger kartu.
 
-- [ ] **Step 1: Tulis test yang gagal**
+- [x] **Step 1: Tulis test yang gagal**
 
 Tambahkan ke `test/ui.selftest.mjs`:
 
@@ -439,32 +439,32 @@ test("tech memakai staggered panel dan filter", () => {
 });
 ```
 
-- [ ] **Step 2: Jalankan test, pastikan gagal**
+- [x] **Step 2: Jalankan test, pastikan gagal**
 
 Run: `node test/ui.selftest.mjs`
 Expected: FAIL karena `setTechTab` belum memanggil `staggerIn`.
 
-- [ ] **Step 3: Implementasikan animasi tab dan filter**
+- [x] **Step 3: Implementasikan animasi tab dan filter**
 
 - `setTechTab` tetap toggle class/hidden, lalu panggil `staggerIn(nextPanel, ".tech-icon-card, .quest-card", 8)`.
 - Tambahkan CSS `.tech-panel.is-active { animation: panel-enter var(--t-base) var(--ease-out) both; }` dengan keyframe `opacity 0 -> 1`, `transform translateY(8px) -> 0`.
 - Filter handler setelah hide/show memanggil `staggerIn(grid, ".tech-icon-card", 8)` dan `pulse(btn)`.
 - Pertahankan perbaikan grid: desktop 6 kolom, mobile 4 kolom, `grid-auto-rows: minmax(0, 1fr)`, tanpa `overflow-y: auto`.
 
-- [ ] **Step 4: Rapikan segmented tabs dan filter chips**
+- [x] **Step 4: Rapikan segmented tabs dan filter chips**
 
 - Tabs menjadi satu baris segmented control dengan border dan radius neo-brutalist konsisten.
 - Filter chips responsif; di 320px tetap dua baris dan tidak memotong teks.
 - Pastikan `#screen-tech` tetap `overflow: hidden`.
 
-- [ ] **Step 5: Jalankan test dan verifikasi**
+- [x] **Step 5: Jalankan test dan verifikasi**
 
 Run: `node test/ui.selftest.mjs`
 Expected: PASS.
 
 Verifikasi di 320×568, 360×640, 1280×720: tab/filter berubah, tidak ada overlap, tidak ada scroll.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add js/main.js css/style.css test/ui.selftest.mjs
@@ -484,7 +484,7 @@ git commit -m "feat: animasikan tech tab dan filter"
 - Consumes: `swapPanel`, `staggerIn` dari Task 1.
 - Produces: `stepOrg` dan `stepPage` memakai `swapPanel`; `renderDocs` memakai stagger.
 
-- [ ] **Step 1: Tulis test yang gagal**
+- [x] **Step 1: Tulis test yang gagal**
 
 Tambahkan ke `test/ui.selftest.mjs`:
 
@@ -496,32 +496,32 @@ test("org dan dokumenter memakai transisi halaman", () => {
 });
 ```
 
-- [ ] **Step 2: Jalankan test, pastikan gagal**
+- [x] **Step 2: Jalankan test, pastikan gagal**
 
 Run: `node test/ui.selftest.mjs`
 Expected: FAIL karena transisi belum dipasang.
 
-- [ ] **Step 3: Implementasikan transisi halaman**
+- [x] **Step 3: Implementasikan transisi halaman**
 
 - `stepOrg`: bungkus `renderOrg()` dengan `await swapPanel(orgGrid, renderOrg, { x: delta * 22 })`.
 - `stepPage`: bungkus `renderDocs()` dengan `await swapPanel(docsGrid, renderDocs, { x: delta * 22 })`.
 - `renderDocs` setelah `replaceChildren` panggil `staggerIn(grid, ".doc-thumb", 8)`.
 - `renderOrg` setelah toggle aktif panggil `staggerIn(grid, ".org-card.is-active", 1)`.
 
-- [ ] **Step 4: Polish visual org dan dokumen**
+- [x] **Step 4: Polish visual org dan dokumen**
 
 - Kartu org: animasi masuk rotasi kecil, foto `scale(1.03)` saat hover, badge tetap terbaca.
 - Grid dokumen: 3×2 mobile, 4×3 desktop, thumbnail hover zoom, border aksen pada fokus.
 - Counter ikut fade singkat saat halaman berubah.
 
-- [ ] **Step 5: Jalankan test dan verifikasi**
+- [x] **Step 5: Jalankan test dan verifikasi**
 
 Run: `node test/ui.selftest.mjs`
 Expected: PASS.
 
 Verifikasi 360×640 dan 1280×720: ganti halaman org/docs tidak scroll dan tidak ada gambar tertinggal kosong.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add js/main.js css/style.css test/ui.selftest.mjs
@@ -542,7 +542,7 @@ git commit -m "feat: animasikan pagination organisasi dan dokumenter"
 - Consumes: seluruh task sebelumnya.
 - Produces: tidak ada API baru; hanya penyelesaian perilaku.
 
-- [ ] **Step 1: Tulis test akhir yang gagal**
+- [x] **Step 1: Tulis test akhir yang gagal**
 
 Tambahkan ke `test/ui.selftest.mjs`:
 
@@ -554,12 +554,12 @@ test("reduced motion dan fokus tetap aman", () => {
 });
 ```
 
-- [ ] **Step 2: Jalankan test, pastikan gagal bila fokus masih dimatikan**
+- [x] **Step 2: Jalankan test, pastikan gagal bila fokus masih dimatikan**
 
 Run: `node test/ui.selftest.mjs`
 Expected: PASS hanya setelah aturan fokus dibersihkan.
 
-- [ ] **Step 3: Polish final**
+- [x] **Step 3: Polish final**
 
 - Pastikan hover lift hanya untuk `(hover: hover)`.
 - Pastikan `prefers-reduced-motion` tidak menyisakan `animation-fill-mode` yang membuat elemen tak terlihat.
@@ -567,7 +567,7 @@ Expected: PASS hanya setelah aturan fokus dibersihkan.
 - Lightbox: Esc tetap menutup lightbox lebih dulu; fokus kembali ke pemicu.
 - Cek semua `button` punya label aksesibel.
 
-- [ ] **Step 4: Jalankan seluruh test**
+- [x] **Step 4: Jalankan seluruh test**
 
 Run:
 
@@ -577,7 +577,7 @@ for f in test/*.mjs; do node "$f" || exit 1; done
 
 Expected: semua exit 0.
 
-- [ ] **Step 5: Verifikasi matrix browser**
+- [x] **Step 5: Verifikasi matrix browser**
 
 Cek manual atau Playwright di: 320×568, 360×640, 390×844, 768×1024, 1280×720, 1366×640, 640×360 landscape.
 
@@ -589,7 +589,7 @@ Untuk setiap ukuran:
 - aktifkan reduced-motion dan ulangi;
 - uji Tab, Enter, panah, Esc.
 
-- [ ] **Step 6: Update checklist plan dan commit final**
+- [x] **Step 6: Update checklist plan dan commit final**
 
 Tandai semua langkah yang selesai di file plan ini, lalu:
 

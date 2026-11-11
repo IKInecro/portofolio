@@ -282,3 +282,9 @@ test("org dan dokumenter memakai transisi halaman", () => {
   assert.match(main, /stepOrg[\s\S]*?swapPanel/);
   assert.match(main, /stepPage[\s\S]*?swapPanel/);
 });
+
+test("reduced motion dan fokus tetap aman", () => {
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
+  assert.match(css, /:focus-visible/);
+  assert.doesNotMatch(css, /:focus-visible\s*\{[^}]*outline:\s*none/);
+});
