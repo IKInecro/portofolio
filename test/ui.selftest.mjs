@@ -140,6 +140,18 @@ test("escape menghormati lightbox", () => {
   assert.match(main, /back\(\)/);
 });
 
+test("tombol kembali menutup lightbox lebih dulu", () => {
+  const popBlock = main.match(/function onPopState\(\)[\s\S]*?\n}/);
+  assert.ok(popBlock, "onPopState");
+  assert.match(popBlock[0], /isLightboxOpen\(\)/);
+  assert.match(popBlock[0], /closeLightbox\(\)/);
+
+  const closeBlock = main.match(/export function closeLightbox\(\)[\s\S]*?\n}/);
+  assert.ok(closeBlock, "closeLightbox");
+  assert.match(closeBlock[0], /offsetParent|\.screen\.is-active/);
+  assert.match(closeBlock[0], /focusHeading/);
+});
+
 test("menu memakai listener, bukan onclick inline", () => {
   assert.doesNotMatch(html, /onclick=/i);
   assert.match(main, /menuList/);

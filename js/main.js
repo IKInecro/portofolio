@@ -586,9 +586,13 @@ export function closeLightbox() {
   if (
     lastLightboxFocus &&
     lastLightboxFocus.isConnected &&
+    lastLightboxFocus.offsetParent !== null &&
     typeof lastLightboxFocus.focus === "function"
   ) {
     lastLightboxFocus.focus({ preventScroll: true });
+  } else {
+    const activeScreen = document.querySelector(".screen.is-active");
+    if (activeScreen) focusHeading(activeScreen);
   }
 }
 
@@ -954,6 +958,12 @@ function routeFromLocation() {
 }
 
 function onPopState() {
+  if (isLightboxOpen()) {
+    closeLightbox();
+    updateHash(current, true);
+    if (historyDepth > 0) historyDepth -= 1;
+    return;
+  }
   if (historyDepth > 0) historyDepth -= 1;
   routeFromLocation();
 }
