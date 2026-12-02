@@ -1,4 +1,4 @@
-# Portomarco V2 Implementation Plan
+# Portomarco V2 — Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -569,20 +569,20 @@ git commit -m "feat: flip transisi lightbox"
 - Modify: `test/ui.selftest.mjs` (tambah pengecekan `//` untuk modul baru)
 - Modify: `docs/superpowers/plans/2026-12-02-portomarco-v2.md` (centang)
 
-- [ ] **Step 1: Pastikan tidak ada `//` di teks UI**
+- [x] **Step 1: Pastikan tidak ada `//` di teks UI**
 
 Tambahkan test yang membaca `js/projects.js`, `js/logo.js`, `js/tech.js`, `js/tour.js`, `js/docs.js`, `js/audio.js`: untuk setiap string literal yang berisi spasi dan bisa tampil (heuristik: `textContent = "..."`, `textContent` template, `tagline`, `stack`), `assert.doesNotMatch(..., /\/\//)`. Kecuali pola URL `https://`.
 
-- [ ] **Step 2: Jalankan seluruh self-test**
+- [x] **Step 2: Jalankan seluruh self-test**
 
 Run: `for f in test/*.selftest.mjs test/main.runtime.mjs; do node "$f"; done`
 Expected: semua ok.
 
-- [ ] **Step 3: Verifikasi Playwright matrix**
+- [x] **Step 3: Verifikasi Playwright matrix**
 
 Skrip di `/tmp/opencode/verify.mjs`, viewport `[320,568],[360,640],[390,844],[768,1024],[1280,720],[1366,640],[640,360]`. Untuk tiap viewport: buka `#arcade`, assert jumlah kartu 5, tiap tombol BUKA SITE terlihat, `document.body.scrollHeight === innerHeight`, klik tab shot 2 dan assert `aria-selected="true"` di tab 2 saja, buka `#tech` lalu klik kartu pertama dan modal terlihat, tekan Escape modal hilang, klik `#tourToggle` lalu tunggu 4 detik dan assert hash berganti, `prefers-reduced-motion: reduce` dan assert kanvas logo ada tanpa error.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add test/ui.selftest.mjs docs/superpowers/plans/2026-12-02-portomarco-v2.md
@@ -595,3 +595,35 @@ git commit -m "test: verifikasi arcade, tech modal, tour"
 
 - Deploy ke `portomarco.pages.dev` hanya setelah semua task lulus dan atas perintah.
 - Nama site Cloudflare (`portomarco`) tidak dibuat oleh plan ini; plan hanya menyiapkan kode.
+
+## Catatan eksekusi aktual (2026-12-02)
+
+Semua task 1–9 dieksekusi inline; status di ledger `.superpowers/sdd/2026-12-02-portomarco-v2/progress.md`.
+
+Ruling yang diambil:
+- Task 4: `screenFromHash` dikenali lewat `SCREEN_IDS` di `core.js` (bukan router `main.js`) — satu sumber kebenaran.
+- Task 4: `data.selftest` assertion `SCREENS.length` 6 → 7, karena layar arcade memang tujuan spec.
+- Task 5: test lama yang membaca kode dokumenter dialihkan dari `main.js` ke `js/docs.js`.
+- Task 6: test lama `data konten dipakai oleh main.js` dialihkan ke `js/tech.js`.
+- Task 7: `initLogoField()` dipanggil tanpa argumen `{ onDrop }`; kanvas sendiri yang menangani pointer.
+- Task 8: chrome disembunyikan di menu (perilaku lama), jadi khusus tombol `#tourToggle` ditampilkan di pojok kanan atas menu sebagai pintu masuk tur.
+- Task 9: test `flipFrom` ditulis `async` (bukan top-level `await` tanpa `async`) karena `node:test` tidak mengizinkan top-level await di file test.
+
+### Perbaikan layout hasil verifikasi Task 10
+
+Temuan matrix Playwright yang sudah diperbaiki (semua di-commit bersama Task 10):
+
+- Layar pendek (1366×640, 1280×720): `.project-screen` runtuh jadi 4 px karena kartu
+  masih `display: flex`. Kartu sekarang grid `minmax(clamp(48px, 12vh, 220px), 1fr) auto auto`
+  dengan `box-sizing: border-box`.
+- 320×568: override mobile `display: flex` + `min-height: 0` membatalkan perbaikan grid.
+  Override diganti `display: grid`.
+- 768×1024: counter/hint pindah dari baris footer ke baris judul supaya kartu dapat track `1fr`.
+- Tab screenshot meluber keluar kartu (x negatif) karena screenshot landscape melebarkan
+  `.project-shots`. Ditambah `width/height: 100%` dan tab dipasang di pojok screen.
+- Tour terasa "nyangkut" hanya karena frame lambat: `staggerIn` tetap (satu animasi container),
+  kanvas logo 24 fps + budget adaptif + 12 huruf di HP + dpr 1 di layar sempit, ghost berhenti
+  saat tab tersembunyi. Jeda antar layar kini 3.5–4.7 dtk di semua viewport.
+
+Guard regresi: `test/ui.selftest.mjs` "kartu arcade tidak meluap" (divalidasi dengan mutasi
+`display: flex` → test gagal).

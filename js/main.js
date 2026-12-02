@@ -1102,6 +1102,8 @@ function initGhost() {
 
     function wander() {
       if (ghostDrag) { setTimeout(wander, 400); return; }
+      // Hemat: jangan menggerakkan ghost saat tab tidak terlihat.
+      if (document.hidden) { setTimeout(wander, 1500); return; }
       const slow = ghostSlow ? 2.5 : 1;
       const delay = (1200 + Math.random() * 1800) * slow;
       const dur = ((0.9 + Math.random() * 0.9) * slow).toFixed(2);

@@ -400,3 +400,41 @@ test("tour autoplay berhenti saat interaksi", () => {
   assert.match(tourSrc, /pointerdown/);
   assert.match(html, /id="tourToggle"/);
 });
+
+test("teks UI modul baru bebas garis miring ganda", () => {
+  for (const file of ["projects", "logo", "tech", "tour", "docs", "audio"]) {
+    const src = readFileSync(new URL(`../js/${file}.js`, import.meta.url), "utf8");
+    const withoutUrls = src.replace(/(https?:)?\/\//g, "");
+    const literals = [...withoutUrls.matchAll(/"([^"\\]*(?:\\.[^"\\]*)*)"/g)].map((m) => m[1]);
+    for (const text of literals) {
+      if (!/\s/.test(text)) continue;
+      assert.doesNotMatch(text, /\/\//, `${file}: ${text}`);
+    }
+  }
+});
+
+test("kartu arcade tidak meluap: screen 2 kolom dan grid di-clamp", () => {
+  const css = readFileSync(new URL("../css/style.css", import.meta.url), "utf8");
+  const cardBlock = css.match(/\.project-card \{[\s\S]*?\n\}/);
+  assert.ok(cardBlock, ".project-card");
+  assert.match(cardBlock[0], /display:\s*grid/);
+  assert.match(cardBlock[0], /grid-template-rows:\s*minmax\(/);
+  assert.match(cardBlock[0], /box-sizing:\s*border-box/);
+  assert.match(cardBlock[0], /min-height:\s*0/);
+
+  // Di layar < 640 kartu aktif tetap grid (bukan flex yang membiarkan screen 0px).
+  const mobileStart = css.indexOf("@media (max-width: 640px)", css.indexOf(".project-card {"));
+  assert.ok(mobileStart > 0, "media max-width 640");
+  const mobile = css.slice(mobileStart, css.indexOf(".project-tagline", mobileStart));
+  assert.doesNotMatch(mobile, /\.project-card\.is-active \{[^}]*display:\s*flex/);
+  assert.match(mobile, /\.project-card\.is-active \{[^}]*display:\s*grid/);
+
+  // Tab screenshot menempel di dalam screen, bukan meluber keluar kartu.
+  const tabs = css.match(/\.project-shot-tabs \{[\s\S]*?\n\}/);
+  assert.ok(tabs);
+  assert.match(tabs[0], /position:\s*absolute/);
+  assert.match(css, /\.project-shots \{[^}]*width:\s*100%/);
+
+  const script = readFileSync(new URL("../js/projects.js", import.meta.url), "utf8");
+  assert.match(script, /class="project-shot-tabs"|project-shot-tabs/);
+});

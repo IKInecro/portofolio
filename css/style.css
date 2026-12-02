@@ -849,7 +849,14 @@ body[data-screen="tech"] .page-dot.is-active {
 }
 
 #screen-arcade.is-active {
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+/* Baris grid mengikuti tinggi track, jangan ikut meluap. */
+#screen-arcade .arcade-grid {
+  height: auto;
+  align-self: stretch;
+  grid-auto-rows: minmax(0, 1fr);
 }
 
 .screen-head {
@@ -2359,8 +2366,9 @@ body[data-screen="tech"] .page-dot.is-active {
 }
 
 .project-card {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-rows: minmax(clamp(48px, 12vh, 220px), 1fr) auto auto;
+  box-sizing: border-box;
   min-height: 0;
   background: var(--white);
   border: var(--line);
@@ -2390,6 +2398,7 @@ body[data-screen="tech"] .page-dot.is-active {
 .project-screen {
   position: relative;
   flex: 1 1 auto;
+  min-width: 0;
   min-height: 0;
   background: var(--ink);
   border: 2px solid var(--ink);
@@ -2409,6 +2418,8 @@ body[data-screen="tech"] .page-dot.is-active {
 .project-shots {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
   overflow: hidden;
 }
 
@@ -2434,13 +2445,15 @@ body[data-screen="tech"] .page-dot.is-active {
   opacity: 0;
 }
 
+/* Tab menempel di pojok kanan-atas screen; screen dijamin punya tinggi minimum
+   supaya tab selalu berada di dalam kartu. */
 .project-shot-tabs {
   position: absolute;
-  right: 8px;
-  bottom: 8px;
+  right: 6px;
+  top: 6px;
   display: flex;
   gap: 4px;
-  z-index: 3;
+  z-index: 4;
 }
 
 .project-shot-tab {
@@ -2474,6 +2487,8 @@ body[data-screen="tech"] .page-dot.is-active {
   flex-direction: column;
   gap: 2px;
   min-width: 0;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .project-name {
@@ -2508,6 +2523,26 @@ body[data-screen="tech"] .page-dot.is-active {
   overflow: hidden;
 }
 
+/* Layar pendek: simpan satu baris teks dan sembunyikan chip stack. */
+@media (max-height: 760px) and (min-width: 641px) {
+  .project-name {
+    font-size: 16px;
+  }
+
+  .project-tagline {
+    -webkit-line-clamp: 1;
+  }
+
+  .project-stack {
+    display: none;
+  }
+
+  .project-open {
+    padding: 5px 10px;
+    font-size: 9px;
+  }
+}
+
 .project-stack {
   display: flex;
   flex-wrap: wrap;
@@ -2529,6 +2564,7 @@ body[data-screen="tech"] .page-dot.is-active {
 
 .project-foot {
   display: flex;
+  min-height: 0;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
@@ -2575,6 +2611,20 @@ body[data-screen="tech"] .page-dot.is-active {
   max-width: 1180px;
   width: 100%;
   margin: 0 auto;
+  flex-wrap: wrap;
+}
+
+/* Counter dan hint tinggal di baris judul supaya layar pendek tetap muat. */
+.arcade-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.arcade-head .screen-head > * {
+  margin-block: 0;
 }
 
 @media (max-width: 640px) {
@@ -2589,12 +2639,8 @@ body[data-screen="tech"] .page-dot.is-active {
   }
 
   .project-card.is-active {
-    display: flex;
+    display: grid;
     animation: project-in var(--t-base) var(--ease-out) both;
-  }
-
-  .project-screen {
-    min-height: 0;
   }
 
   .project-tagline {

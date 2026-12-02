@@ -83,21 +83,23 @@ export async function transitionScreen(prevEl, nextEl, direction = "forward") {
 export function staggerIn(container, selector, limit = NAV_LIMIT) {
   if (!container || !motionAllowed()) return;
   const items = [...container.querySelectorAll(selector)];
-  items.slice(0, limit).forEach((element, index) => {
-    animate(
-      element,
-      [
-        { opacity: 0, transform: "translateY(10px)" },
-        { opacity: 1, transform: "translateY(0)" },
-      ],
-      {
-        duration: 220,
-        delay: staggerIndex(index, limit) * NAV_STAGGER_STEP,
-        easing: "cubic-bezier(0.16, 1, 0.3, 1)",
-        fill: "backwards",
-      },
-    );
-  });
+  if (!items.length) return;
+  const step = staggerIndex(1, limit) * NAV_STAGGER_STEP;
+
+  // Satu animasi untuk container, bukan satu per elemen: 24 elemen beranimasi
+  // bersamaan membuat sekitar 70% frame hilang di HP.
+  animate(
+    container,
+    [
+      { opacity: 0, transform: "translateY(10px)" },
+      { opacity: 1, transform: "translateY(0)" },
+    ],
+    {
+      duration: 220 + step,
+      easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+      fill: "backwards",
+    },
+  );
 }
 
 export async function swapPanel(element, update, { x = 0, y = 8 } = {}) {

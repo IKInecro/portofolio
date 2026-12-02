@@ -3,9 +3,9 @@
 // atau saat prefers-reduced-motion.
 const LETTERS = ["I", "K", "I", "M", "A", "R", "C", "O", "<", "/", ">", "0", "1", "•"];
 const MAX_LETTERS = 24;
-const GRAVITY = 0.12;
-const BOUNCE = 0.55;
-const FRICTION = 0.985;
+const FRAME_MS = 1000 / 24;
+const TICK_MS = 150;
+
 const INK = "#111111";
 const ACCENTS = ["#FACC15", "#FF4D8D", "#0038FF", "#22C55E", "#FF5500"];
 
@@ -53,7 +53,9 @@ export function initLogoField() {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
 
-  const seeds = shuffleLetters();
+  // Huruf maksimum: 24 di desktop, 12 di HP (lebih sedikit = frame lebih murah).
+  const seedCount = window.innerWidth < 700 ? 12 : MAX_LETTERS;
+  const seeds = shuffleLetters(seedCount);
   let width = 0;
   let height = 0;
   let dpr = 1;
@@ -62,7 +64,8 @@ export function initLogoField() {
 
   function measure() {
     const rect = canvas.getBoundingClientRect();
-    dpr = Math.min(2, window.devicePixelRatio || 1);
+    // Kanvas selebar layar di HP cukup 1x: 2x memakan waktu menggambar.
+    dpr = rect.width < 700 ? 1 : Math.min(2, window.devicePixelRatio || 1);
     width = rect.width;
     height = rect.height;
     canvas.width = Math.round(width * dpr);
@@ -101,16 +104,24 @@ export function initLogoField() {
     });
   }
 
-  function step() {
+  // Fisika berbasis waktu: 24 fps cukup untuk huruf jatuh.
+  const GRAVITY = 0.5; // px per detik kuadrat
+  const BOUNCE = 0.55;
+  const FRICTION = 0.6;
+
+  function step(dt) {
+    const seconds = dt / 1000;
     for (const p of particles) {
-      p.vy += GRAVITY;
-      p.vx *= FRICTION;
-      p.vy *= FRICTION;
+      p.vy += GRAVITY * seconds * 60;
+      const drag = Math.pow(FRICTION, seconds * 60);
+      p.vx *= drag;
+      p.vy *= drag;
       p.x += p.vx;
       p.y += p.vy;
       if (p.y > height - p.r) {
         p.y = height - p.r;
-        p.vy *= -BOUNCE;
+        if (Math.abs(p.vy) > 0.4) p.vy *= -BOUNCE;
+        else p.vy = 0;
       }
       if (p.x < p.r) {
         p.x = p.r;
@@ -124,19 +135,40 @@ export function initLogoField() {
 
   function render() {
     ctx.clearRect(0, 0, width, height);
+    ctx.font = '800 22px Oswald, "Arial Narrow", sans-serif';
+    ctx.fillStyle = INK;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
     for (const p of particles) {
-      drawGlyph(p.glyph, p.x, p.y, 10 + p.size * 12, 0.16);
+      ctx.globalAlpha = 0.16;
+      ctx.fillText(p.glyph, p.x, p.y);
     }
+    ctx.globalAlpha = 1;
   }
 
-  function loop() {
-    step();
-    render();
+  let last = 0;
+  // Frame budget adaptif: kalau perangkat lambat menggambar, turunkan frame
+  // rate sampai animasi ini tidak menahan transisi layar.
+  let budget = FRAME_MS;
+  let drawMs = 0;
+
+  function loop(now) {
+    if (!last) last = now;
+    const dt = now - last;
+    if (dt >= budget) {
+      const started = performance.now();
+      step(Math.min(dt, 100));
+      render();
+      drawMs = drawMs * 0.8 + (performance.now() - started) * 0.2;
+      budget = drawMs > 8 ? FRAME_MS * 4 : drawMs > 4 ? FRAME_MS * 2 : FRAME_MS;
+      last = now;
+    }
     frame = requestAnimationFrame(loop);
   }
 
   function start() {
     if (frame || reducedMotion()) return;
+    last = 0;
     frame = requestAnimationFrame(loop);
   }
 
@@ -175,7 +207,13 @@ export function initLogoField() {
     else start();
   });
 
-  canvas.addEventListener("pointermove", (event) => push(event.clientX, event.clientY), { passive: true });
+  let lastPointer = 0;
+  canvas.addEventListener("pointermove", (event) => {
+    const now = performance.now();
+    if (now - lastPointer < TICK_MS) return;
+    lastPointer = now;
+    push(event.clientX, event.clientY);
+  }, { passive: true });
   canvas.addEventListener("pointerdown", (event) => push(event.clientX, event.clientY), { passive: true });
 
   start();
