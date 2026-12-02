@@ -25,6 +25,7 @@ import { initAudio, unlockAudio, playSfx } from "./audio.js";
 import { initProjects } from "./projects.js";
 import { initDocs } from "./docs.js";
 import { initLogoField, initMenuPreview } from "./logo.js";
+import { initTour } from "./tour.js";
 import { initTech, isTechDetailOpen, renderQuests, renderSkills } from "./tech.js";
 
 const PRELOAD_CONCURRENCY = 6;
@@ -963,6 +964,7 @@ initDocs({ registerArrows, registerEnter, openLightbox });
 initProjects({ registerArrows, registerEnter });
 
 initRouter();
+initTour({ go });
 
 /* ---------- Ghost interaktif ---------- */
 

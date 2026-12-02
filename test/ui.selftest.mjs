@@ -392,3 +392,11 @@ test("menu punya kanvas logo dan preview", () => {
   assert.match(logoSrc, /visibilitychange/);
   assert.match(main, /initLogoField/);
 });
+
+test("tour autoplay berhenti saat interaksi", () => {
+  const tourSrc = readFileSync(new URL("../js/tour.js", import.meta.url), "utf8");
+  assert.match(tourSrc, /3600/);
+  assert.match(tourSrc, /stopTour/);
+  assert.match(tourSrc, /pointerdown/);
+  assert.match(html, /id="tourToggle"/);
+});

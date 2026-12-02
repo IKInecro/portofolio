@@ -483,6 +483,25 @@ body[data-screen="menu"] .chrome-foot {
   display: none !important;
 }
 
+/* Di menu, chrome disembunyikan kecuali tombol TOUR: pintu masuk tur. */
+body[data-screen="menu"] header.chrome:has(#tourToggle) {
+  display: flex !important;
+  position: absolute;
+  top: max(10px, env(safe-area-inset-top));
+  right: max(10px, env(safe-area-inset-right));
+  inset-inline-start: auto;
+  z-index: 6;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+}
+
+body[data-screen="menu"] header.chrome:has(#tourToggle) > :not(.chrome-actions),
+body[data-screen="menu"] header.chrome:has(#tourToggle) .chrome-actions > :not(#tourToggle) {
+  display: none;
+}
+
 .chrome-foot[hidden],
 .chrome-foot:has(#pageDots:empty) {
   display: none !important;
@@ -535,6 +554,24 @@ body[data-screen="menu"] .chrome-foot {
 .chrome-title-wrap {
   min-width: 0;
   text-align: center;
+}
+
+.chrome-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#tourToggle[aria-pressed="true"] {
+  background: var(--pink);
+  color: var(--white);
+}
+
+body.is-touring .chrome-title::after {
+  content: " • TOUR";
+  font-family: var(--font-mono);
+  font-size: 0.6em;
+  letter-spacing: 0.1em;
 }
 
 /* Dark Navbar & Controls khusus untuk Tech Stack */
