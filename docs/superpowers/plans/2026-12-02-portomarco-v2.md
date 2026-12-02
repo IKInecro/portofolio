@@ -627,3 +627,21 @@ Temuan matrix Playwright yang sudah diperbaiki (semua di-commit bersama Task 10)
 
 Guard regresi: `test/ui.selftest.mjs` "kartu arcade tidak meluap" (divalidasi dengan mutasi
 `display: flex` → test gagal).
+
+### Perbaikan hasil review final (fresh-context)
+
+1. (must-fix) Dead-end navigasi: modal tech memblok `#app` (inert) tapi `onGlobalKeydown` global
+   tetap jalan, jadi Backspace/Home mengubah layar di belakang modal -> tidak bisa keluar.
+   Guard `if (isTechDetailOpen()) return;` di awal `onGlobalKeydown`. Divalidasi Playwright:
+   Backspace/Home kini no-op, Esc menutup modal dan mengembalikan inert.
+2. (should-fix) Paging arcade di layout 1-up tidak memindahkan fokus keyboard (kartu lama
+   `display:none`, fokus jatuh ke `<body>`). Handler `keydown` di grid kini `preventDefault` +
+   `stopPropagation` dan memindahkan fokus ke tab kartu baru setelah `swapPanel` selesai.
+3. (should-fix) Tur melewatkan layar: `go()` ditolak saat nav masih terkunci transisi sebelumnya.
+   `startTour` kini menunggu layar pertama, jadwal dihitung dari hasil `go`, dan `go()` mengembalikan
+   boolean. Urutan tur kini konsisten menu > profile > porto di 7 viewport.
+4. (should-fix) Breakpoint 1-up diluaskan ke layar pendek-sempit: `(max-width: 640px)` atau
+   `(max-width: 820px) and (max-height: 480px)`.
+
+Guard baru: "keyboard global diam saat modal tech terbuka", "paging arcade memindahkan fokus ke
+kartu baru" (keduanya divalidasi dengan mutasi -> test merah).

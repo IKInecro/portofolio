@@ -438,3 +438,22 @@ test("kartu arcade tidak meluap: screen 2 kolom dan grid di-clamp", () => {
   const script = readFileSync(new URL("../js/projects.js", import.meta.url), "utf8");
   assert.match(script, /class="project-shot-tabs"|project-shot-tabs/);
 });
+
+test("keyboard global diam saat modal tech terbuka", () => {
+  const handler = main.match(/function onGlobalKeydown\(event\) \{[\s\S]*?\n\}/);
+  assert.ok(handler, "onGlobalKeydown");
+  assert.match(handler[0], /isTechDetailOpen\(\)/);
+  const guardAt = handler[0].indexOf("isTechDetailOpen");
+  const escapeAt = handler[0].indexOf('event.key === "Escape"');
+  assert.ok(guardAt > 0 && guardAt < escapeAt, "guard sebelum cabang Escape");
+});
+
+test("paging arcade memindahkan fokus ke kartu baru", () => {
+  const src = readFileSync(new URL("../js/projects.js", import.meta.url), "utf8");
+  assert.match(src, /function revealActiveShotTab/);
+  assert.match(src, /moveFocus: true/);
+  const keyBlock = src.match(/grid\.addEventListener\("keydown"[\s\S]*?\n  \}\);/);
+  assert.ok(keyBlock, "keydown grid");
+  assert.match(keyBlock[0], /preventDefault/);
+  assert.match(keyBlock[0], /stopPropagation/);
+});

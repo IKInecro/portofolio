@@ -26,16 +26,32 @@ function syncToggle() {
   document.body.classList.toggle("is-touring", touring);
 }
 
+// Jadwal dihitung dari "kapan layar tujuan benar-benar tampil", bukan dari
+// timer mentah. Tanpa ini, go() yang ditolak saat nav masih terkunci membuat
+// satu layar terlewat (menu -> porto).
+const RETRY_MS = 120;
+
+function enterNext() {
+  if (!touring) return;
+  index += 1;
+  const next = ORDER[index % ORDER.length];
+  if (!goFn) return;
+  Promise.resolve(goFn(next)).then((moved) => {
+    if (!touring) return;
+    if (moved === false) {
+      // Nav masih terkunci oleh transisi sebelumnya; ulangi layar ini.
+      index -= 1;
+      timer = window.setTimeout(enterNext, RETRY_MS);
+      return;
+    }
+    schedule();
+  });
+}
+
 function schedule() {
   if (timer) window.clearTimeout(timer);
   const delay = reducedMotion() ? REDUCED_STEP_MS : STEP_MS;
-  timer = window.setTimeout(() => {
-    if (!touring) return;
-    index += 1;
-    const next = ORDER[index % ORDER.length];
-    if (goFn) goFn(next);
-    schedule();
-  }, delay);
+  timer = window.setTimeout(enterNext, delay);
 }
 
 export function stopTour() {
@@ -51,8 +67,9 @@ export function startTour() {
   touring = true;
   index = 0;
   syncToggle();
-  if (goFn) goFn(ORDER[0]);
-  schedule();
+  Promise.resolve(goFn ? goFn(ORDER[0]) : true).then(() => {
+    if (touring) schedule();
+  });
 }
 
 export function initTour({ go }) {

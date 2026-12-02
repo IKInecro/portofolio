@@ -116,15 +116,46 @@ function syncProjectCards() {
   if (counter) counter.textContent = formatCounter(projectIndex, WEB_PROJECTS.length);
 }
 
-function stepProject(delta) {
+function revealActiveShotTab() {
+  // swapPanel memperbarui DOM di tengah animasi; tunggu microtask supaya
+  // kartu baru sudah ter-render sebelum fokus dipindah.
+  queueMicrotask(() => {
+    const incoming = document.querySelector(".project-card.is-active");
+    const target = incoming && (incoming.querySelector(".project-shot-tab") || incoming.querySelector(".project-open"));
+    if (target) target.focus({ preventScroll: true });
+  });
+}
+
+function stepProject(delta, { moveFocus = false } = {}) {
   projectIndex = wrapIndex(projectIndex + delta, WEB_PROJECTS.length);
   playSfx("page");
-  return swapPanel(document.getElementById("arcadeGrid"), syncProjectCards, { x: delta * 22 });
+  if (moveFocus) {
+    const fromCard = document.activeElement && document.activeElement.closest
+      ? document.activeElement.closest(".project-card")
+      : null;
+    if (fromCard && fromCard.offsetParent === null) revealActiveShotTab();
+  }
+  const panel = swapPanel(document.getElementById("arcadeGrid"), syncProjectCards, { x: delta * 22 });
+  if (moveFocus) {
+    // swapPanel async (animasi) — update terjadi di tengah, jadi pindahkan
+    // fokus setelah promise selesai.
+    Promise.resolve(panel).then(revealActiveShotTab);
+  }
+  return panel;
 }
 
 export function initProjects(ctx) {
   const grid = document.getElementById("arcadeGrid");
   if (!grid) return;
+
+  grid.addEventListener("keydown", (event) => {
+    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+    const card = event.target.closest(".project-card");
+    if (!card) return;
+    event.preventDefault();
+    event.stopPropagation();
+    stepProject(event.key === "ArrowRight" ? 1 : -1, { moveFocus: true });
+  });
 
   grid.addEventListener("click", (event) => {
     const tab = event.target.closest(".project-shot-tab");

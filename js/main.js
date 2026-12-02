@@ -738,11 +738,12 @@ export async function go(screen, options = {}) {
   const target = document.getElementById(`screen-${screen}`) ? screen : "menu";
   if (target === current) {
     if (!silent) updateHash(target, replace);
-    return;
+    return true;
   }
   const dir = direction || (target === "menu" ? "back" : "forward");
   const moved = await setScreen(target, { silent, direction: dir });
   if (moved) updateHash(target, replace);
+  return moved;
 }
 
 export function back() {
@@ -779,6 +780,10 @@ function onGlobalKeydown(event) {
   unlockAudio();
 
   if (isNavLocked()) return;
+
+  // Modal tech menangani keyboard sendiri (Esc/Tab). Tanpa guard ini Escape
+  // mengganti layar di belakang modal yang sedang mem-blok #app -> buntu.
+  if (isTechDetailOpen()) return;
 
   if (event.key === "Escape") {
     event.preventDefault();
