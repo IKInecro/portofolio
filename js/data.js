@@ -201,6 +201,27 @@ export const WEB_PROJECTS = [
   },
 ];
 
+export const TECH_WHY = {
+  HTML: "Fondasi semua halaman: struktur semantik yang dipakai SEO dan pembaca layar.",
+  CSS: "Layout, tema arcade, dan animasi dikerjakan dengan CSS custom tanpa framework.",
+  BASH: "Automasi mesin sendiri: build aset, deploy, dan perlengkapan harian.",
+  JAVASCRIPT: "Bahasa utama untuk interaksi web: router, motion, dan komponen tanpa build.",
+  "C++": "Dipakai untuk perangkat mikrokontroler seperti sistem absensi dan lock door RFID.",
+  PHP: "Backend yang sudah tersedia di hosting sekolah dan kampus, cukup untuk aplikasi absensi.",
+  REACT: "Dipakai di MarcoFlow untuk editor flowchart besar dengan state kompleks.",
+  PYTHON: "Skrip build aset portofolio, thumbnailing, dan eksperimen IoT di Raspberry Pi.",
+  VITE: "Dev server dan bundler cepat untuk aplikasi React dan Laravel Blade.",
+  TERMINAL: "Tempat kerja utama untuk git, XAMPP, Arduino CLI, dan deploy.",
+  CLOUDFLARE: "Hosting statis, DNS, dan Pages Functions untuk situs proyek.",
+  FIGMA: "Desain poster, komponen UI, dan prototipe sebelum ditulis jadi kode.",
+  GITHUB: "Versi, isu, dan deploy otomatis untuk semua proyek.",
+  ARDUINO: "Mikrokontroler inti di proyek IoT: RFID, sensor, dan aktuator.",
+  FACEBOOK: "Sosial resmi untuk organisasi sekolah dan dokumentasi kegiatan.",
+  "ARCH LINUX": "OS utama di laptop kerja: kontrol penuh atas paket dan performa.",
+  DEBIAN: "Server OS andal untuk layanan rumah dan VPS kecil.",
+  UBUNTU: "OS untuk Raspberry Pi dan mesin uji yang stabil.",
+};
+
 export const SOUNDS = {
   next: "assets/sound/tombol-keranjang.wav",
   back: "assets/sound/batal.wav",

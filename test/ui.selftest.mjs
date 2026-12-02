@@ -244,12 +244,13 @@ test("loader hilang dari tab order dan tablet memakai grid 2x3", () => {
   assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*display:\s*none/);
 });
 
-test("data konten dipakai oleh main.js", () => {
-  assert.match(main, /renderSkills/);
-  assert.match(main, /renderQuests/);
+test("data konten dipakai oleh modul tampilan", () => {
+  const techSrc = readFileSync(new URL("../js/tech.js", import.meta.url), "utf8");
+  assert.match(techSrc, /renderSkills/);
+  assert.match(techSrc, /TECH_ITEMS/);
+  assert.match(techSrc, /renderQuests/);
+  assert.match(techSrc, /WEB_PROJECTS/);
   assert.match(main, /renderOrgs/);
-  assert.match(main, /SKILLS/);
-  assert.match(main, /QUESTS/);
   assert.match(main, /ORGS/);
 });
 
@@ -285,10 +286,11 @@ test("porto memakai swapPanel dan lightbox dianimasikan", () => {
 });
 
 test("tech memakai staggered panel dan filter", () => {
-  const tabBlock = main.match(/function setTechTab\([\s\S]*?\n}/);
+  const techSrc = readFileSync(new URL("../js/tech.js", import.meta.url), "utf8");
+  const tabBlock = techSrc.match(/export function setTechTab\([\s\S]*?\n}/);
   assert.ok(tabBlock);
   assert.match(tabBlock[0], /staggerIn/);
-  assert.match(main, /tech-filter-btn/);
+  assert.match(techSrc, /tech-filter-btn/);
   assert.match(css, /max-width:\s*640px\)[\s\S]*?repeat\(4,\s*minmax\(0,\s*1fr\)\)/);
 });
 
@@ -364,4 +366,19 @@ test("dokumenter memakai interseksi untuk muat thumbnail", () => {
   assert.match(docsSrc, /IntersectionObserver/);
   assert.match(docsSrc, /rootMargin/);
   assert.doesNotMatch(docsSrc, /image\.loading\s*=\s*"lazy"/);
+});
+
+test("tech detail modal tersedia dan focus trap", () => {
+  const techPath = new URL("../js/tech.js", import.meta.url);
+  assert.ok(existsSync(techPath), "js/tech.js");
+  const techSrc = readFileSync(techPath, "utf8");
+  assert.match(techSrc, /openTechDetail/);
+  assert.match(techSrc, /closeTechDetail/);
+  assert.match(techSrc, /"Escape"/);
+  assert.match(techSrc, /TECH_WHY/);
+  const modal = html.match(/id="techDetail"[^>]*>/);
+  assert.ok(modal, "#techDetail");
+  assert.match(modal[0], /role="dialog"/);
+  assert.match(modal[0], /aria-modal="true"/);
+  assert.match(main, /from "\.\/tech\.js"/);
 });
