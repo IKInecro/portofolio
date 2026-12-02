@@ -31,26 +31,11 @@ export function buildProjectCard(project) {
   });
   shots.append(...images);
 
-  const tabs = document.createElement("div");
-  tabs.className = "project-shot-tabs";
-  tabs.setAttribute("role", "tablist");
-  tabs.setAttribute("aria-label", `Screenshot ${project.name}`);
-  const tabButtons = project.shots.map((_, index) => {
-    const tab = document.createElement("button");
-    tab.type = "button";
-    tab.className = index === 0 ? "project-shot-tab is-active" : "project-shot-tab";
-    tab.dataset.shot = String(index);
-    tab.setAttribute("role", "tab");
-    tab.setAttribute("aria-selected", String(index === 0));
-    tab.setAttribute("aria-label", `Tampilan ${index + 1}`);
-    tab.textContent = String(index + 1);
-    return tab;
-  });
-  tabs.append(...tabButtons);
-  screen.append(shots, tabs);
+  screen.append(shots);
 
   const body = document.createElement("div");
   body.className = "project-body";
+  body.dataset.no = String(WEB_PROJECTS.indexOf(project) + 1).padStart(2, "0");
   const name = document.createElement("h3");
   name.className = "project-name";
   const nameText = document.createElement("span");
@@ -75,7 +60,7 @@ export function buildProjectCard(project) {
   foot.className = "project-foot";
   const counter = document.createElement("span");
   counter.className = "project-shot-count";
-  counter.textContent = "SCREEN 1 / 2";
+  counter.textContent = "2 SCREENSHOT";
   const open = document.createElement("a");
   open.className = "neo-btn project-open";
   open.href = project.url;
@@ -83,24 +68,10 @@ export function buildProjectCard(project) {
   open.rel = "noopener noreferrer";
   open.textContent = "BUKA SITE →";
   foot.append(counter, open);
+  body.append(foot);
 
-  card.append(screen, body, foot);
+  card.append(screen, body);
   return card;
-}
-
-export function setProjectShot(card, shot) {
-  if (!card) return;
-  const images = [...card.querySelectorAll(".project-shot")];
-  const tabs = [...card.querySelectorAll(".project-shot-tab")];
-  if (!images.length || shot < 0 || shot >= images.length) return;
-  images.forEach((image, index) => image.classList.toggle("is-active", index === shot));
-  tabs.forEach((tab, index) => {
-    const active = index === shot;
-    tab.classList.toggle("is-active", active);
-    tab.setAttribute("aria-selected", String(active));
-  });
-  const count = card.querySelector(".project-shot-count");
-  if (count) count.textContent = `SCREEN ${shot + 1} / ${images.length}`;
 }
 
 export function renderProjects() {
@@ -124,7 +95,7 @@ function revealActiveShotTab() {
   // kartu baru sudah ter-render sebelum fokus dipindah.
   queueMicrotask(() => {
     const incoming = document.querySelector(".project-card.is-active");
-    const target = incoming && (incoming.querySelector(".project-shot-tab") || incoming.querySelector(".project-open"));
+    const target = incoming && incoming.querySelector(".project-open");
     if (target) target.focus({ preventScroll: true });
   });
 }
@@ -158,16 +129,6 @@ export function initProjects(ctx) {
     event.preventDefault();
     event.stopPropagation();
     stepProject(event.key === "ArrowRight" ? 1 : -1, { moveFocus: true });
-  });
-
-  grid.addEventListener("click", (event) => {
-    const tab = event.target.closest(".project-shot-tab");
-    if (!tab) return;
-    const card = tab.closest(".project-card");
-    const shot = Number(tab.dataset.shot);
-    if (!Number.isInteger(shot)) return;
-    playSfx("select");
-    setProjectShot(card, shot);
   });
 
   const registry = ctx && ctx.registerArrows;

@@ -290,7 +290,9 @@ test("tech memakai staggered panel dan filter", () => {
   const tabBlock = techSrc.match(/export function setTechTab\([\s\S]*?\n}/);
   assert.ok(tabBlock);
   assert.match(tabBlock[0], /staggerIn/);
-  assert.match(techSrc, /tech-filter-btn/);
+  // Layout baru: rak kategori, bukan filter bar.
+  assert.match(techSrc, /TECH_GROUPS/);
+  assert.match(techSrc, /tech-group-row/);
   assert.match(css, /max-width:\s*640px\)[\s\S]*?repeat\(4,\s*minmax\(0,\s*1fr\)\)/);
 });
 
@@ -413,30 +415,31 @@ test("teks UI modul baru bebas garis miring ganda", () => {
   }
 });
 
-test("kartu arcade tidak meluap: screen 2 kolom dan grid di-clamp", () => {
+test("arcade satu project per layar, dua foto berdampingan", () => {
   const css = readFileSync(new URL("../css/style.css", import.meta.url), "utf8");
-  const cardBlock = css.match(/\.project-card \{[\s\S]*?\n\}/);
-  assert.ok(cardBlock, ".project-card");
-  assert.match(cardBlock[0], /display:\s*grid/);
-  assert.match(cardBlock[0], /grid-template-rows:\s*minmax\(/);
-  assert.match(cardBlock[0], /box-sizing:\s*border-box/);
-  assert.match(cardBlock[0], /min-height:\s*0/);
 
-  // Di layar < 640 kartu aktif tetap grid (bukan flex yang membiarkan screen 0px).
-  const mobileStart = css.indexOf("@media (max-width: 640px)", css.indexOf(".project-card {"));
-  assert.ok(mobileStart > 0, "media max-width 640");
-  const mobile = css.slice(mobileStart, css.indexOf(".project-tagline", mobileStart));
-  assert.doesNotMatch(mobile, /\.project-card\.is-active \{[^}]*display:\s*flex/);
-  assert.match(mobile, /\.project-card\.is-active \{[^}]*display:\s*grid/);
+  // Hanya kartu aktif yang tampil.
+  assert.match(css, /\.project-card \{[^}]*display:\s*none/);
+  assert.match(css, /\.project-card\.is-active \{[^}]*display:\s*grid/);
 
-  // Tab screenshot menempel di dalam screen, bukan meluber keluar kartu.
-  const tabs = css.match(/\.project-shot-tabs \{[\s\S]*?\n\}/);
-  assert.ok(tabs);
-  assert.match(tabs[0], /position:\s*absolute/);
-  assert.match(css, /\.project-shots \{[^}]*width:\s*100%/);
+  // Dua screenshot sejajar horizontal, bukan ditumpuk (blok terakhir menang).
+  const shotBlocks = [...css.matchAll(/\.project-shots \{[\s\S]*?\n\}/g)].map((m) => m[0]);
+  assert.ok(shotBlocks.length > 0, ".project-shots");
+  const withColumns = shotBlocks.filter((b) => /grid-template-columns:\s*repeat\(2/.test(b));
+  assert.ok(withColumns.length > 0, "shot punya 2 kolom");
+  assert.ok(withColumns.some((b) => /display:\s*grid/.test(b)), "shot memakai grid");
+  // Tidak boleh ada blok absolut yang menumpuk kedua foto.
+  assert.ok(!shotBlocks.some((b) => /position:\s*absolute;\s*inset:\s*0;\s*overflow:\s*hidden/.test(b)));
 
+  // Tidak ada tab ganti foto: keduanya selalu terlihat.
   const script = readFileSync(new URL("../js/projects.js", import.meta.url), "utf8");
-  assert.match(script, /class="project-shot-tabs"|project-shot-tabs/);
+  assert.doesNotMatch(script, /project-shot-tab/);
+  assert.doesNotMatch(script, /setProjectShot/);
+  assert.match(script, /2 SCREENSHOT/);
+  assert.match(script, /body\.append\(foot\)/);
+
+  // Grid tidak memaksa tinggi konten melebihi track layar.
+  assert.match(css, /#screen-arcade \.arcade-grid \{[^}]*min-height:\s*0/);
 });
 
 test("keyboard global diam saat modal tech terbuka", () => {

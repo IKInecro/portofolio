@@ -265,44 +265,90 @@ function trapDetailFocus(event) {
   }
 }
 
+const TECH_GROUPS = [
+  { id: "lang", label: "LANG & FRAMEWORK", note: "yang ditulis tiap hari" },
+  { id: "app", label: "APPS & TOOLS", note: "peralatan kerja" },
+  { id: "os", label: "SYSTEMS / OS", note: "mesin yang dipakai" },
+];
+
+function buildSkillCard(item) {
+  const card = document.createElement("button");
+  card.type = "button";
+  card.className = "tech-icon-card";
+  card.dataset.category = item.category;
+  card.dataset.slot = `${item.category}-${String(
+    TECH_ITEMS.filter((t) => t.category === item.category).indexOf(item) + 1,
+  ).padStart(2, "0")}`;
+  card.setAttribute("aria-label", `${item.name} (${item.type})`);
+  card.style.setProperty("--tech-accent", item.color);
+
+  const box = document.createElement("div");
+  box.className = "tech-icon-box";
+  box.innerHTML = item.svg;
+
+  const meta = document.createElement("div");
+  meta.className = "tech-card-meta";
+  const name = document.createElement("span");
+  name.className = "tech-card-name";
+  name.textContent = item.name;
+  const type = document.createElement("span");
+  type.className = "tech-card-type";
+  type.textContent = item.type;
+  meta.append(name, type);
+
+  const slot = document.createElement("span");
+  slot.className = "tech-card-slot";
+  slot.textContent = card.dataset.slot.split("-")[1];
+  slot.setAttribute("aria-hidden", "true");
+
+  card.append(box, meta, slot);
+
+  card.addEventListener("click", () => {
+    playSfx("select");
+    card.classList.add("card-pop");
+    setTimeout(() => card.classList.remove("card-pop"), 200);
+    openTechDetail(item.name);
+  });
+
+  return card;
+}
+
+// Rak per kategori: judul tebal + garis, kartu baris di bawahnya.
 export function renderSkills() {
-  const grid = document.getElementById("skillGrid");
-  if (!grid) return;
-  grid.replaceChildren(
-    ...TECH_ITEMS.map((item) => {
-      const card = document.createElement("button");
-      card.type = "button";
-      card.className = "tech-icon-card";
-      card.dataset.category = item.category;
-      card.setAttribute("aria-label", `${item.name} (${item.type})`);
-      card.style.setProperty("--tech-accent", item.color);
+  const shelf = document.getElementById("skillGrid");
+  if (!shelf) return;
 
-      const box = document.createElement("div");
-      box.className = "tech-icon-box";
-      box.innerHTML = item.svg;
+  shelf.replaceChildren(
+    ...TECH_GROUPS.map((group) => {
+      const items = TECH_ITEMS.filter((item) => item.category === group.id);
+      if (!items.length) return null;
 
-      const meta = document.createElement("div");
-      meta.className = "tech-card-meta";
-      const name = document.createElement("span");
-      name.className = "tech-card-name";
-      name.textContent = item.name;
-      const type = document.createElement("span");
-      type.className = "tech-card-type";
-      type.textContent = item.type;
-      meta.append(name, type);
+      const section = document.createElement("section");
+      section.className = "tech-group";
+      section.dataset.group = group.id;
 
-      card.append(box, meta);
+      const head = document.createElement("div");
+      head.className = "tech-group-head";
+      const title = document.createElement("h3");
+      title.textContent = group.label;
+      const count = document.createElement("span");
+      count.className = "tech-group-count";
+      count.textContent = `${String(items.length).padStart(2, "0")} ITEM`;
+      const note = document.createElement("span");
+      note.className = "tech-group-note";
+      note.textContent = group.note;
+      head.append(title, count, note);
 
-      card.addEventListener("click", () => {
-        playSfx("select");
-        card.classList.add("card-pop");
-        setTimeout(() => card.classList.remove("card-pop"), 200);
-        openTechDetail(item.name);
-      });
+      const row = document.createElement("div");
+      row.className = "tech-group-row";
+      row.append(...items.map(buildSkillCard));
 
-      return card;
-    }),
+      section.append(head, row);
+      return section;
+    }).filter(Boolean),
   );
+
+  staggerIn(shelf, ".tech-icon-card", 12);
 }
 
 export function renderQuests() {
@@ -347,23 +393,6 @@ export function initTech(ctx = {}) {
       if (!button || button.dataset.tab === techTab) return;
       playSfx("page");
       setTechTab(button.dataset.tab);
-    });
-  }
-
-  const filterBar = document.getElementById("techFilterBar");
-  if (filterBar) {
-    filterBar.addEventListener("click", (e) => {
-      const btn = e.target.closest(".tech-filter-btn");
-      if (!btn) return;
-      playSfx("select");
-      filterBar.querySelectorAll(".tech-filter-btn").forEach((b) => b.classList.remove("is-active"));
-      btn.classList.add("is-active");
-      const f = btn.dataset.filter || "all";
-      document.querySelectorAll("#skillGrid .tech-icon-card").forEach((card) => {
-        const match = f === "all" || card.dataset.category === f;
-        card.style.display = match ? "" : "none";
-      });
-      staggerIn(document.getElementById("skillGrid"), ".tech-icon-card", 8);
     });
   }
 

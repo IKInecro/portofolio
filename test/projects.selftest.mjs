@@ -60,7 +60,7 @@ class FakeElement {
 
 globalThis.document = { createElement: (tag) => new FakeElement(tag) };
 
-const { buildProjectCard, setProjectShot } = await import("../js/projects.js");
+const { buildProjectCard } = await import("../js/projects.js");
 
 function flatten(node) {
   return [node, ...node.children.flatMap(flatten)];
@@ -88,23 +88,24 @@ test("kartu punya label kartrid dan nomor urut", () => {
   });
 });
 
-test("setiap kartu punya dua tab screenshot dengan satu aktif", () => {
+test("kedua screenshot tampil bersamaan tanpa tab", () => {
   for (const project of WEB_PROJECTS) {
     const card = buildProjectCard(project);
-    const tabs = card.querySelectorAll(".project-shot-tab");
-    assert.equal(tabs.length, 2, `${project.id} tab`);
-    assert.equal(tabs.filter((t) => t.attributes["aria-selected"] === "true").length, 1);
-    assert.equal(card.querySelectorAll(".project-shot").length, 2);
+    const shots = card.querySelectorAll(".project-shot");
+    assert.equal(shots.length, 2, `${project.id} dua shot`);
+    // Keduanya tampil berdampingan lewat grid; tidak ada tab ganti foto.
+    assert.ok(shots.every((img) => img.className.includes("project-shot")), `${project.id} kelas shot`);
+    assert.equal(card.querySelectorAll(".project-shot-tab").length, 0, `${project.id} tanpa tab`);
+    assert.equal(card.querySelectorAll(".project-shot-tabs").length, 0);
   }
 });
 
-test("setProjectShot memindah satu tab aktif", () => {
+test("footer project ada di dalam panel info", () => {
   const card = buildProjectCard(WEB_PROJECTS[0]);
-  setProjectShot(card, 1);
-  const tabs = card.querySelectorAll(".project-shot-tab");
-  assert.equal(tabs[0].attributes["aria-selected"], "false");
-  assert.equal(tabs[1].attributes["aria-selected"], "true");
-  const images = card.querySelectorAll(".project-shot");
-  assert.ok(images[0].classList.contains("is-active") === false);
-  assert.ok(images[1].classList.contains("is-active") === true);
+  const body = card.querySelector(".project-body");
+  const foot = body.querySelector(".project-foot");
+  assert.ok(foot, "foot di dalam body");
+  assert.ok(foot.querySelector(".project-open"), "tombol di dalam foot");
+  assert.equal(body.dataset.no, "01");
+  assert.equal(card.querySelector(".project-shot-count").textContent, "2 SCREENSHOT");
 });
