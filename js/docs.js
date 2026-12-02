@@ -46,6 +46,7 @@ export function renderDocs() {
       button.type = "button";
       button.className = "doc-thumb";
       button.dataset.index = String(doc.id - 1);
+      button.dataset.no = String(doc.id).padStart(3, "0");
       button.setAttribute("aria-label", `Buka foto ${doc.id}`);
       const image = document.createElement("img");
       image.alt = `Dokumenter ${doc.id}`;

@@ -79,6 +79,15 @@ test("lima kartu project terbentuk dengan tombol demo", () => {
   });
 });
 
+test("kartu punya label kartrid dan nomor urut", () => {
+  WEB_PROJECTS.forEach((project, index) => {
+    const card = buildProjectCard(project);
+    assert.equal(card.dataset.cart, `CART-${index + 1}`, `${project.id} label`);
+    const name = card.querySelector(".project-name");
+    assert.ok(name.children.length > 0, `${project.id} nama dibungkus span untuk skew`);
+  });
+});
+
 test("setiap kartu punya dua tab screenshot dengan satu aktif", () => {
   for (const project of WEB_PROJECTS) {
     const card = buildProjectCard(project);

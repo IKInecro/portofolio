@@ -9,6 +9,7 @@ export function buildProjectCard(project) {
   const card = document.createElement("article");
   card.className = "project-card";
   card.dataset.project = project.id;
+  card.dataset.cart = `CART-${WEB_PROJECTS.indexOf(project) + 1}`;
   card.style.setProperty("--accent", project.accent);
 
   const screen = document.createElement("div");
@@ -52,7 +53,9 @@ export function buildProjectCard(project) {
   body.className = "project-body";
   const name = document.createElement("h3");
   name.className = "project-name";
-  name.textContent = project.name;
+  const nameText = document.createElement("span");
+  nameText.textContent = project.name;
+  name.appendChild(nameText);
   const domain = document.createElement("p");
   domain.className = "project-domain";
   domain.textContent = project.domain;
