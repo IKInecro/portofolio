@@ -1,4 +1,4 @@
-export const SCREEN_IDS = ["menu", "profile", "porto", "tech", "arcade", "dokumenter"];
+export const SCREEN_IDS = ["menu", "profile", "porto", "tech", "arcade", "org", "dokumenter"];
 
 export function wrapIndex(index, length) {
   if (length <= 0) return 0;

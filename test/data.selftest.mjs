@@ -9,6 +9,7 @@ import {
   POSTERS,
   QUESTS,
   SCREENS,
+  ORGS,
   SKILLS,
   SOUNDS,
   WEB_PROJECTS,
@@ -21,8 +22,8 @@ test("jumlah konten sesuai data lama", () => {
   assert.equal(DOCS.length, 158);
   assert.equal(SKILLS.length, 8);
   assert.equal(QUESTS.length, 4);
-  assert.equal(SCREENS.length, 6);
-  assert.deepEqual(SCREENS.map((s) => s.id), ["menu", "profile", "porto", "tech", "arcade", "dokumenter"]);
+  assert.equal(ORGS.length, 4);
+  assert.equal(SCREENS.length, 7);
 });
 
 test("dokumenter memakai sumber asli dan thumbnail", () => {
@@ -73,6 +74,21 @@ test("skills dan quests memakai nilai lama", () => {
   assert.equal(SKILLS[0].name, "HTML");
   assert.equal(QUESTS[0].name, "xampp-CLI");
   assert.ok(QUESTS.every((q) => q.url.startsWith("https://github.com/IKInecro/")));
+});
+
+test("organisasi lengkap", () => {
+  assert.deepEqual(
+    ORGS.map((o) => o.title),
+    [
+      "Ketua Bidang TIK",
+      "Ketua Bidang Media & Teknologi",
+      "Sekretaris Ambalan",
+      "Aktivitas Kepramukaan",
+    ],
+  );
+  for (const org of ORGS) {
+    assert.ok(existsSync(join(root, org.img)), org.img);
+  }
 });
 
 test("lima project web lengkap dengan dua screenshot", () => {

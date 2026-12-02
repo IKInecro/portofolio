@@ -1,6 +1,6 @@
 // Autoplay tour: keliling semua layar lalu balik ke menu. Berhenti pada
 // interaksi pertama user (pointer atau keyboard).
-const ORDER = ["menu", "profile", "porto", "tech", "arcade", "dokumenter"];
+const ORDER = ["menu", "profile", "porto", "tech", "arcade", "org", "dokumenter"];
 const STEP_MS = 3600;
 const REDUCED_STEP_MS = 1200;
 

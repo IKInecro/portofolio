@@ -126,18 +126,16 @@
               <span class="menu-label">ARCADE PROYEK</span>
               <span class="menu-arrow" aria-hidden="true">→</span>
             </button>
+            <button type="button" class="menu-row neo-btn" data-screen="org">
+              <span class="menu-label">ORGANIZATION</span>
+              <span class="menu-arrow" aria-hidden="true">→</span>
+            </button>
             <button type="button" class="menu-row neo-btn" data-screen="dokumenter">
               <span class="menu-label">DOKUMENTER</span>
               <span class="menu-arrow" aria-hidden="true">→</span>
             </button>
           </div>
         </div>
-
-        <aside id="menuPreview" class="menu-preview" aria-hidden="true">
-          <span class="preview-kicker">ROOT</span>
-          <strong class="preview-title">MENU UTAMA</strong>
-          <p class="preview-line">Pilih salah satu layar.</p>
-        </aside>
 
       </section>
 
@@ -316,6 +314,24 @@
         <div class="arcade-foot">
           <span id="arcadeCounter" class="counter">01 / 05</span>
           <span class="hint">← → PINDAH PROYEK</span>
+        </div>
+      </section>
+
+      <section id="screen-org" class="screen" aria-labelledby="orgHeading">
+        <div class="screen-head">
+          <p class="kicker">GUILD LOG</p>
+          <h2 id="orgHeading" class="display-title small">ORGANIZATION</h2>
+        </div>
+
+        <div class="org-stage">
+          <button type="button" id="orgPrev" class="stage-arrow org-nav-btn" aria-label="Organisasi sebelumnya">‹</button>
+          <div id="orgGrid" class="org-grid"></div>
+          <button type="button" id="orgNext" class="stage-arrow org-nav-btn" aria-label="Organisasi berikutnya">›</button>
+        </div>
+
+        <div class="org-foot">
+          <span id="orgCounter" class="counter">01 / 04</span>
+          <span class="hint">← → PINDAH KARTU</span>
         </div>
       </section>
 
