@@ -329,3 +329,11 @@ test("audio dipisah ke modul sendiri", () => {
   assert.match(audio, /localStorage/);
   assert.match(main, /from "\.\/audio\.js"/);
 });
+
+test("loader hanya memuat aset critical", () => {
+  const preloadBlock = main.match(/export function initPreloader\(\)[\s\S]*?\n}\n/);
+  assert.ok(preloadBlock);
+  assert.match(preloadBlock[0], /buildManifest/);
+  assert.doesNotMatch(preloadBlock[0], /POSTERS\.map/);
+  assert.doesNotMatch(preloadBlock[0], /DOCS\.map/);
+});

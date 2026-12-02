@@ -92,11 +92,9 @@ export function initPreloader() {
     ghostEl.style.setProperty("--ghost", GHOST_PALETTE[Math.floor(Math.random() * GHOST_PALETTE.length)]);
   }
 
-  const manifest = buildManifest({
-    critical: CRITICAL_ASSETS,
-    posters: POSTERS.map((poster) => poster.thumb),
-    docs: DOCS.map((doc) => doc.thumb),
-  });
+  // Hanya aset critical yang menahan loader. Poster, dokumenter, dan
+  // screenshot project dimuat saat layarnya dibuka.
+  const manifest = buildManifest({ critical: CRITICAL_ASSETS });
 
   let gateOpen = false;
   let resolveGate;
