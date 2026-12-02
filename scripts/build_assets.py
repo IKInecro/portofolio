@@ -2,12 +2,15 @@
 """Build portfolio thumbnails and downmixed SFX.
 
 Sources:
-  assets/gallery_act/*.webp  -> assets/thumbs/*.webp   (480px wide, WebP q70)
-  assets/*.webp              -> assets/posters/*.webp  (720px wide, WebP q70)
-  ../marco-cake/asset/sound  -> assets/sound/*.wav     (mono 22050 Hz 16-bit)
+  assets/gallery_act/*.webp  -> assets/thumbs/*.webp   (340px wide, WebP q52)
+  assets/*.webp              -> assets/posters/*.webp  (640px wide, WebP q58)
+  marco-cake/asset/sound     -> assets/sound/*.wav     (mono 22050 Hz 16-bit)
+
+Set MARCO_CAKE_SOUND to override the SFX source directory.
 """
 
 from pathlib import Path
+import os
 import sys
 import wave
 
@@ -18,7 +21,9 @@ ASSETS = ROOT / "assets"
 THUMBS = ASSETS / "thumbs"
 POSTERS = ASSETS / "posters"
 SOUND = ASSETS / "sound"
-SOUND_SOURCE = Path("/home/jawaa/marco-cake/asset/sound")
+SOUND_SOURCE = Path(
+    os.environ.get("MARCO_CAKE_SOUND", "/home/jawaa/marco-cake/asset/sound")
+)
 
 THUMB_WIDTH = 340
 THUMB_QUALITY = 52
