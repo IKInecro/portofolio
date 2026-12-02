@@ -189,6 +189,38 @@ test("organization dan dokumenter dipaginasi", () => {
   assert.match(html, /id="docsCounter"/);
 });
 
+test("organization berupa slider satu kartu dengan navigasi", () => {
+  const css = readFileSync(new URL("../css/style.css", import.meta.url), "utf8");
+  // Hanya kartu aktif yang tampil, bukan berempat sekaligus.
+  const orgCard = css.match(/\.org-card \{[\s\S]*?\n\}/)[0];
+  assert.match(orgCard, /display:\s*none/);
+  assert.match(css, /\.org-card\.is-active \{[^}]*display:\s*grid/);
+  // grid satu kolom + panah kiri/kanan selalu tampil
+  const grid = css.match(/\.org-grid \{[\s\S]*?\n\}/)[0];
+  assert.match(grid, /grid-template-columns:\s*minmax\(0,\s*1fr\)/);
+  assert.doesNotMatch(grid, /repeat\(2/);
+  const nav = css.match(/\.org-nav-btn \{[\s\S]*?\n\}/)[0];
+  assert.doesNotMatch(nav, /display:\s*none/);
+  assert.match(nav, /display:\s*flex/);
+  // JS: semua viewport bisa geser (dulu hanya mobile)
+  const block = main.match(/function renderOrg\(\)[\s\S]*?\n}/)[0];
+  assert.doesNotMatch(block, /isMobileLayout/);
+  assert.match(block, /index === orgPage/);
+  const step = main.match(/function stepOrg\(delta\)[\s\S]*?\n  }/)[0];
+  assert.doesNotMatch(step, /isMobileLayout/);
+});
+
+test("menu: judul dan daftar rata kiri, bukan di tengah", () => {
+  const css = readFileSync(new URL("../css/style.css", import.meta.url), "utf8");
+  const stage = [...css.matchAll(/\.menu-stage \{[\s\S]*?\n\}/g)].map((m) => m[0]);
+  assert.ok(stage.length > 0);
+  assert.ok(stage.some((b) => /justify-items:\s*start/.test(b)), "stage rata kiri");
+  const list = [...css.matchAll(/\.menu-list \{[\s\S]*?\n\}/g)].map((m) => m[0]);
+  assert.ok(list.some((b) => /width:\s*100%/.test(b) && /max-width:\s*620px/.test(b)), "daftar lebar kolom kiri");
+  // Tidak ada lagi kartu preview di kanan
+  assert.doesNotMatch(css, /\.menu-preview/);
+});
+
 test("setiap layar punya label aksesibel", () => {
   for (const id of ["menu", "profile", "porto", "tech", "arcade", "org", "dokumenter"]) {
     const section = html.match(new RegExp(`<section id="screen-${id}"[^>]*>`));

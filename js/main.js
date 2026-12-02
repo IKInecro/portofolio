@@ -598,13 +598,13 @@ let orgPage = 0;
 function renderOrg() {
   const cards = [...document.querySelectorAll("#orgGrid .org-card")];
   if (!cards.length) return;
-  const mobile = isMobileLayout();
-  if (!mobile) orgPage = 0;
+  // Selalu satu kartu per layar; sisanya digeser.
   cards.forEach((card, index) => {
-    card.classList.toggle("is-active", mobile ? index === orgPage : true);
+    card.classList.toggle("is-active", index === orgPage);
+    card.setAttribute("aria-hidden", String(index !== orgPage));
   });
-  staggerIn(document.getElementById("orgGrid"), ".org-card", 4);
-  setPageDots(mobile ? cards.length : 1, mobile ? orgPage : 0);
+  staggerIn(document.getElementById("orgGrid"), ".org-card.is-active", 4);
+  setPageDots(cards.length, orgPage);
   const counter = document.getElementById("orgCounter");
   if (counter) counter.textContent = formatCounter(orgPage, cards.length);
 }
@@ -614,8 +614,7 @@ export function initOrg() {
   if (!grid) return;
 
   function stepOrg(delta) {
-    if (!isMobileLayout()) return;
-    orgPage = wrapIndex(orgPage + delta, 4);
+    orgPage = wrapIndex(orgPage + delta, ORGS.length);
     playSfx("page");
     return swapPanel(grid, renderOrg, { x: delta * 22 });
   }

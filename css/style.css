@@ -739,9 +739,9 @@ body[data-screen="tech"] .page-dot.is-active {
     "list";
   align-content: center;
   align-items: center;
-  justify-items: center;
+  justify-items: start;
   gap: clamp(10px, 2vh, 22px);
-  width: min(760px, 94vw);
+  width: min(1100px, 94vw);
   height: 100%;
   max-height: 100%;
   position: relative;
@@ -757,12 +757,14 @@ body[data-screen="tech"] .page-dot.is-active {
 .menu-head {
   grid-area: head;
   width: 100%;
+  max-width: 620px;
 }
 
 .menu-list {
   grid-area: list;
   align-self: start;
   width: 100%;
+  max-width: 620px;
 }
 
 
@@ -935,9 +937,9 @@ body[data-screen="tech"] .page-dot.is-active {
   grid-template-columns: minmax(0, 1fr);
   align-content: center;
   align-items: center;
-  justify-items: center;
+  justify-items: start;
   gap: clamp(10px, 2vh, 22px);
-  width: min(760px, 94vw);
+  width: min(1100px, 94vw);
   height: 100%;
   max-height: 100%;
   position: relative;
@@ -2414,30 +2416,53 @@ body[data-screen="tech"] .page-dot.is-active {
 
 /* ---------- Organization ---------- */
 
+/* Slider: satu kartu per layar, sisanya digeser lewat panah / tombol. */
 .org-stage {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
+  gap: clamp(6px, 1.4vw, 16px);
   min-height: 0;
   height: 100%;
 }
 
 .org-nav-btn {
-  display: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(36px, 5vh, 52px);
+  height: clamp(36px, 5vh, 52px);
+  background: var(--white);
+  border: var(--line);
+  box-shadow: 4px 4px 0 var(--ink);
+  font-family: var(--font-mono);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 110ms ease, background-color 110ms ease;
+}
+
+.org-nav-btn:hover {
+  background: var(--yellow);
+  transform: translate(-1px, -1px);
+}
+
+.org-nav-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
 }
 
 .org-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
-  gap: clamp(10px, 1.8vh, 18px);
+  grid-template-columns: minmax(0, 1fr);
   min-height: 0;
   height: 100%;
 }
 
 .org-card {
-  display: grid;
-  grid-template-rows: minmax(0, 1.1fr) auto;
+  display: none;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  grid-template-rows: minmax(0, 1fr);
   min-height: 0;
   overflow: hidden;
   background: var(--white);
@@ -2445,6 +2470,22 @@ body[data-screen="tech"] .page-dot.is-active {
   box-shadow: 6px 6px 0 var(--ink);
   border-top: 8px solid var(--accent, var(--yellow));
   transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s ease;
+}
+
+.org-card.is-active {
+  display: grid;
+  animation: org-in var(--t-base) var(--ease-out) both;
+}
+
+@keyframes org-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
 .org-card:hover {
@@ -2456,7 +2497,7 @@ body[data-screen="tech"] .page-dot.is-active {
   position: relative;
   min-height: 0;
   overflow: hidden;
-  border-bottom: 3px solid var(--ink);
+  border-right: 3px solid var(--ink);
   background: #111;
 }
 
@@ -2723,53 +2764,25 @@ body[data-screen="tech"] .page-dot.is-active {
 
 @media (max-width: 1023px) {
   .org-stage {
-    grid-template-columns: auto minmax(0, 1fr) auto;
     gap: 6px;
   }
 
   .org-nav-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
     font-size: 20px;
-    background: var(--white);
-    border: 3px solid var(--ink);
     box-shadow: 3px 3px 0 var(--ink);
-    cursor: pointer;
-  }
-
-  .org-grid {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr);
-    gap: 0;
   }
 
   .org-card {
-    display: none;
-    grid-template-rows: minmax(0, 1.25fr) auto;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
     box-shadow: 5px 5px 0 var(--ink);
   }
 
-  .org-card.is-active {
-    display: grid;
-    animation: org-in var(--t-base) var(--ease-out) both;
-  }
-
-@keyframes org-in {
-  from {
-    opacity: 0;
-    transform: translateY(10px) rotate(-1.2deg);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) rotate(0);
-  }
-}
-
   .org-photo {
-    min-height: 160px;
+    border-right: 0;
+    border-bottom: 3px solid var(--ink);
   }
 
   .org-body {
