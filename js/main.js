@@ -29,6 +29,7 @@ import {
   unlockNav,
 } from "./motion.js";
 import { initAudio, unlockAudio, playSfx } from "./audio.js";
+import { initProjects } from "./projects.js";
 
 const PRELOAD_CONCURRENCY = 6;
 
@@ -1310,6 +1311,7 @@ initTech();
 initPosters();
 initOrg();
 initDocs();
+initProjects({ registerArrows, registerEnter });
 
 initRouter();
 

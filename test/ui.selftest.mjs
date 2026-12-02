@@ -19,11 +19,11 @@ test("shell punya loader dan app", () => {
   }
 });
 
-test("enam elemen data-screen dan lima tombol menu", () => {
-  assert.equal((html.match(/data-screen=/g) || []).length, 6);
+test("tujuh elemen data-screen dan enam tombol menu", () => {
+  assert.equal((html.match(/data-screen=/g) || []).length, 7);
   const menu = html.match(/<div[^>]*id="menuList"[\s\S]*?<\/div>/);
   assert.ok(menu, "menuList");
-  assert.equal((menu[0].match(/<button/g) || []).length, 5);
+  assert.equal((menu[0].match(/<button/g) || []).length, 6);
 });
 
 test("tidak memakai tailwind", () => {
@@ -190,7 +190,7 @@ test("organization dan dokumenter dipaginasi", () => {
 });
 
 test("setiap layar punya label aksesibel", () => {
-  for (const id of ["menu", "profile", "porto", "tech", "org", "dokumenter"]) {
+  for (const id of ["menu", "profile", "porto", "tech", "arcade", "org", "dokumenter"]) {
     const section = html.match(new RegExp(`<section id="screen-${id}"[^>]*>`));
     assert.ok(section, `section ${id}`);
     assert.match(section[0], /aria-labelledby="[^"]+"/);
@@ -267,7 +267,7 @@ test("router memakai motion director dan nav lock", () => {
 
 test("menu tanpa nomor urut dan fokus terlihat", () => {
   assert.doesNotMatch(html, /class="menu-index"/);
-  assert.equal((html.match(/class="menu-label"/g) || []).length, 5);
+  assert.equal((html.match(/class="menu-label"/g) || []).length, 6);
   assert.match(css, /:focus-visible\s*\{[^}]*outline:\s*3px solid/);
 });
 
@@ -336,4 +336,21 @@ test("loader hanya memuat aset critical", () => {
   assert.match(preloadBlock[0], /buildManifest/);
   assert.doesNotMatch(preloadBlock[0], /POSTERS\.map/);
   assert.doesNotMatch(preloadBlock[0], /DOCS\.map/);
+});
+
+test("layar arcade ada dengan struktur aksesibel", () => {
+  const section = html.match(/<section id="screen-arcade"[^>]*>/);
+  assert.ok(section);
+  assert.match(section[0], /aria-labelledby="[^"]+"/);
+  assert.match(html, /id="arcadeGrid"/);
+  assert.match(html, /id="arcadeCounter"/);
+  assert.equal((html.match(/data-screen="arcade"/g) || []).length, 1);
+});
+
+test("projects merender dari WEB_PROJECTS dengan tombol demo", () => {
+  const src = readFileSync(new URL("../js/projects.js", import.meta.url), "utf8");
+  assert.match(src, /WEB_PROJECTS/);
+  assert.match(src, /BUKA SITE/);
+  assert.match(src, /noopener noreferrer/);
+  assert.doesNotMatch(src, /github\.com\/IKInecro\/(flow-app|BEA|mfls|marco-cake|booth-TAG)/);
 });

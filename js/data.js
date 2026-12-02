@@ -3,6 +3,7 @@ export const SCREENS = [
   { id: "profile", label: "PROFILE" },
   { id: "porto", label: "PORTO DESIGN" },
   { id: "tech", label: "TECH STACK" },
+  { id: "arcade", label: "ARCADE PROYEK" },
   { id: "org", label: "ORGANIZATION" },
   { id: "dokumenter", label: "DOKUMENTER" },
 ];

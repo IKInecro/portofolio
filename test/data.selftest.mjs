@@ -23,7 +23,7 @@ test("jumlah konten sesuai data lama", () => {
   assert.equal(SKILLS.length, 8);
   assert.equal(QUESTS.length, 4);
   assert.equal(ORGS.length, 4);
-  assert.equal(SCREENS.length, 6);
+  assert.equal(SCREENS.length, 7);
 });
 
 test("dokumenter memakai sumber asli dan thumbnail", () => {

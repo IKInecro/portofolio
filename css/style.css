@@ -233,7 +233,7 @@ h1:focus, h2:focus, h3:focus, h4:focus, h5:focus, h6:focus,
   position: absolute;
   scale: 0.5;
   opacity: 1;
-  pointer-events: auto;
+  pointer-events: none;
   cursor: grab;
   user-select: none;
   touch-action: none;
@@ -424,18 +424,23 @@ h1:focus, h2:focus, h3:focus, h4:focus, h5:focus, h6:focus,
   z-index: 0;
 }
 
-/* Global ghost slot di background seluruh layar (di belakang konten) */
+/* Global ghost slot di atas konten layar supaya ghost selalu bisa diklik dan digeser */
 .global-ghost-slot,
 .menu-ghost-slot {
   position: absolute;
   inset: 0;
   pointer-events: none;
   overflow: hidden;
-  z-index: 1;
+  z-index: 3;
 }
 .global-ghost-slot #ghost,
 .menu-ghost-slot #ghost {
-  pointer-events: auto;
+  pointer-events: none;
+}
+
+/* Klik ghost diputuskan lewat hit-test JS; kontrol di bawahnya tetap menang */
+.deck.ghost-hover {
+  cursor: grab;
 }
 
 .loader-meta {
@@ -636,6 +641,8 @@ body[data-screen="tech"] .page-dot.is-active {
   position: relative;
   min-height: 0;
   overflow: hidden;
+  /* biar drag ghost tetap jalan di layar sentuh tanpa mematikan pinch-zoom */
+  touch-action: pinch-zoom;
 }
 
 .screen {
@@ -698,6 +705,10 @@ body[data-screen="tech"] .page-dot.is-active {
 }
 
 #screen-dokumenter.is-active {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+#screen-arcade.is-active {
   grid-template-rows: auto minmax(0, 1fr) auto;
 }
 
@@ -2192,6 +2203,287 @@ body[data-screen="tech"] .page-dot.is-active {
   letter-spacing: 0.08em;
 }
 
+/* ---------- Arcade Proyek ---------- */
+
+.arcade-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: clamp(10px, 1.6vw, 18px);
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  min-height: 0;
+  align-content: stretch;
+  overflow: hidden;
+}
+
+.project-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--white);
+  border: var(--line);
+  box-shadow: var(--shadow-sm);
+  padding: clamp(8px, 1.2vh, 12px);
+  gap: clamp(6px, 1vh, 10px);
+  transition: transform var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out);
+  position: relative;
+  overflow: hidden;
+}
+
+.project-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 6px;
+  background: var(--accent, var(--blue));
+  pointer-events: none;
+}
+
+.project-card:hover,
+.project-card:focus-within {
+  transform: translate(-3px, -3px);
+  box-shadow: 8px 8px 0 var(--ink);
+}
+
+.project-screen {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  background: var(--ink);
+  border: 2px solid var(--ink);
+  overflow: hidden;
+}
+
+/* Sisi kiri jadi ruang aksen, kedua screenshot berlapis di kanan */
+.project-screen::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 6px;
+  background: var(--accent, var(--blue));
+  z-index: 2;
+}
+
+.project-shots {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.project-shot {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  opacity: 0;
+  transform: scale(1.03);
+  transition: opacity 180ms ease, transform var(--t-slow) var(--ease-out);
+  pointer-events: none;
+}
+
+.project-shot.is-active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.project-shot.is-broken {
+  opacity: 0;
+}
+
+.project-shot-tabs {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: flex;
+  gap: 4px;
+  z-index: 3;
+}
+
+.project-shot-tab {
+  width: 28px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  padding: 0;
+  transition: transform var(--t-fast) var(--ease-out), background-color var(--t-fast) ease;
+}
+
+.project-shot-tab.is-active {
+  background: var(--accent, var(--blue));
+  color: var(--white);
+}
+
+.project-shot-tab:hover {
+  transform: translate(-1px, -1px);
+}
+
+.project-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.project-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(17px, 2.4vh, 22px);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.project-domain {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.project-tagline {
+  margin: 2px 0 0;
+  font-size: 11px;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.project-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.project-stack li {
+  padding: 2px 7px;
+  background: var(--ink);
+  color: var(--white);
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.project-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.project-shot-count {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+}
+
+.project-open {
+  padding: 7px 14px;
+  background: var(--accent, var(--blue));
+  color: var(--white);
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out);
+}
+
+.project-open:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0 var(--ink);
+}
+
+.project-open:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+.arcade-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  max-width: 1180px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+@media (max-width: 640px) {
+  .arcade-grid {
+    display: block;
+    gap: 0;
+  }
+
+  .project-card {
+    display: none;
+    height: 100%;
+  }
+
+  .project-card.is-active {
+    display: flex;
+    animation: project-in var(--t-base) var(--ease-out) both;
+  }
+
+  .project-screen {
+    min-height: 0;
+  }
+
+  .project-tagline {
+    -webkit-line-clamp: 2;
+    font-size: 10px;
+  }
+
+  .project-stack li {
+    font-size: 8px;
+    padding: 1px 6px;
+  }
+
+  .project-open {
+    padding: 6px 10px;
+    font-size: 9px;
+  }
+}
+
+@keyframes project-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) rotate(-0.8deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(0);
+  }
+}
+
 /* ---------- Organization ---------- */
 
 .org-stage {
@@ -3160,5 +3452,13 @@ body[data-screen="tech"] .page-dot.is-active {
 
   .loader-track::after {
     opacity: 1;
+  }
+
+  .project-card.is-active {
+    animation: none;
+  }
+
+  .project-shot {
+    transition: none;
   }
 }

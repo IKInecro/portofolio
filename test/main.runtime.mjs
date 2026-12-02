@@ -24,6 +24,8 @@ function fakeElement() {
     focus: noop,
     closest: () => null,
     getBoundingClientRect: () => ({ left: 0, top: 0, width: 1, height: 1 }),
+    contains: () => false,
+    tagName: "DIV",
   };
 }
 

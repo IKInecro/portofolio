@@ -108,3 +108,8 @@ test("shotIndex membaca suffix (1) dan (2)", () => {
   assert.equal(shotIndex("marcoflow-pages-dev(2).png"), 1);
   assert.equal(shotIndex("fallback.png"), 0);
 });
+
+test("hash arcade dikenali router", () => {
+  assert.equal(screenFromHash("#arcade"), "arcade");
+  assert.equal(hashForScreen("arcade"), "#arcade");
+});
