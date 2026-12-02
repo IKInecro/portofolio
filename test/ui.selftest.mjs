@@ -120,9 +120,10 @@ test("preloader tahan aset gagal", () => {
 });
 
 test("audio aman sebelum gesture dan tersimpan", () => {
-  assert.match(main, /play\(\)\.catch\(/);
-  assert.match(main, /localStorage/);
-  assert.match(main, /sfx/);
+  const audioSrc = readFileSync(new URL("../js/audio.js", import.meta.url), "utf8");
+  assert.match(audioSrc, /play\(\)\.catch\(/);
+  assert.match(audioSrc, /localStorage/);
+  assert.match(audioSrc, /sfx/);
 });
 
 test("router memakai hash dan satu handler keyboard", () => {
@@ -296,8 +297,35 @@ test("org dan dokumenter memakai transisi halaman", () => {
   assert.match(main, /stepPage[\s\S]*?swapPanel/);
 });
 
+test("ghost berada di atas konten layar agar bisa diklik", () => {
+  const zIndexOf = (selector) => {
+    const start = css.indexOf(selector);
+    assert.ok(start >= 0, selector);
+    const block = css.slice(start, css.indexOf("}", start));
+    const found = block.match(/z-index:\s*(-?\d+)/);
+    return found ? Number(found[1]) : NaN;
+  };
+  const ghostZ = zIndexOf(".global-ghost-slot");
+  const screenZ = zIndexOf(".screen {");
+  assert.ok(Number.isFinite(ghostZ), "ghost slot punya z-index");
+  assert.ok(ghostZ > screenZ, `ghost ${ghostZ} di atas screen ${screenZ}`);
+  assert.match(css, /\.global-ghost-slot #ghost[^{]*\{[^}]*pointer-events:\s*none/, "ghost tidak menangkap pointer");
+  assert.match(main, /window\.addEventListener\("pointerdown"[\s\S]*?overControl/);
+  assert.match(main, /\[role='button'\][\s\S]*?\[tabindex\]/, "kontrol di bawah ghost tetap menang");
+});
+
 test("reduced motion dan fokus tetap aman", () => {
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
   assert.match(css, /:focus-visible/);
   assert.doesNotMatch(css, /:focus-visible\s*\{[^}]*outline:\s*none/);
+});
+
+const audioPath = new URL("../js/audio.js", import.meta.url);
+const audio = existsSync(audioPath) ? readFileSync(audioPath, "utf8") : "";
+
+test("audio dipisah ke modul sendiri", () => {
+  assert.match(audio, /export function playSfx/);
+  assert.match(audio, /export function toggleSfx/);
+  assert.match(audio, /localStorage/);
+  assert.match(main, /from "\.\/audio\.js"/);
 });

@@ -6,7 +6,6 @@ import {
   QUESTS,
   SCREENS,
   SKILLS,
-  SOUNDS,
 } from "./data.js";
 import {
   buildManifest,
@@ -29,80 +28,9 @@ import {
   transitionScreen,
   unlockNav,
 } from "./motion.js";
+import { initAudio, unlockAudio, playSfx } from "./audio.js";
 
-const SFX_KEY = "sfx";
-const SFX_VOLUME = 0.5;
 const PRELOAD_CONCURRENCY = 6;
-
-const audioCache = new Map();
-let sfxEnabled = true;
-let audioUnlocked = false;
-
-function readSfxPreference() {
-  try {
-    return localStorage.getItem(SFX_KEY) !== "off";
-  } catch {
-    return true;
-  }
-}
-
-function saveSfxPreference() {
-  try {
-    localStorage.setItem(SFX_KEY, sfxEnabled ? "on" : "off");
-  } catch {
-    // localStorage bisa diblokir; preferensi cukup berlaku di sesi ini.
-  }
-}
-
-export function isSfxEnabled() {
-  return sfxEnabled;
-}
-
-export function unlockAudio() {
-  audioUnlocked = true;
-}
-
-export function playSfx(kind) {
-  if (!sfxEnabled) return;
-  const base = audioCache.get(kind);
-  if (!base) return;
-  const node = base.cloneNode(true);
-  node.volume = SFX_VOLUME;
-  node.play().catch(() => {
-    // Browser menolak audio sebelum gesture pertama. Bukan error.
-  });
-}
-
-export function toggleSfx() {
-  sfxEnabled = !sfxEnabled;
-  saveSfxPreference();
-  syncSfxToggle();
-  if (sfxEnabled) playSfx("select");
-}
-
-function syncSfxToggle() {
-  const button = document.getElementById("sfxToggle");
-  if (!button) return;
-  button.textContent = sfxEnabled ? "SFX ON" : "SFX OFF";
-  button.setAttribute("aria-pressed", String(sfxEnabled));
-}
-
-export function initAudio() {
-  sfxEnabled = readSfxPreference();
-  syncSfxToggle();
-
-  for (const [kind, src] of Object.entries(SOUNDS)) {
-    const audio = new Audio(src);
-    audio.preload = "auto";
-    audio.volume = SFX_VOLUME;
-    audioCache.set(kind, audio);
-  }
-
-  const button = document.getElementById("sfxToggle");
-  if (button) button.addEventListener("click", toggleSfx);
-
-  window.addEventListener("pointerdown", unlockAudio, { once: true, passive: true });
-}
 
 function preloadImage(src) {
   return new Promise((resolve) => {
@@ -1406,8 +1334,44 @@ function initGhost() {
   let dragStartX = 0, dragStartY = 0, dragStartLeft = 0, dragStartTop = 0;
   let angerStartTimer = null, angerBlinkTimer = null;
 
-  ghostEl.addEventListener("pointerdown", (e) => {
+  const deckEl = ghostEl.closest(".deck") || ghostSlot;
+  let ghostSlow = false;
+  let ghostTouchAlt = 0;
+
+  // Ghost berada di atas konten (z-index) tapi pointer-events-nya none.
+  // Hit-test di bawah ini yang memutuskan: kontrol seperti tombol/link/kartu
+  // selalu menang, area kosong diteruskan ke ghost. Jadi ghost bisa diklik di
+  // mana pun tanpa pernah memblokir tombol di belakangnya.
+  const pointOnGhost = (x, y) => {
+    const r = ghostEl.getBoundingClientRect();
+    return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+  };
+  const overControl = (x, y) => {
+    const target = document.elementFromPoint(x, y);
+    return !!(target && target.closest &&
+      target.closest("button, a, input, select, textarea, label, [role='button'], [role='menuitem'], [tabindex]"));
+  };
+
+  function reactGhost() {
+    if (ghostSlow) return;
+    ghostSlow = true;
+    ghostTouchAlt = 1 - ghostTouchAlt;
+    playSfx(ghostTouchAlt ? "ghostTouch1" : "ghostTouch2");
+    ghostEl.style.setProperty("--ghost", GHOST_PALETTE[Math.floor(Math.random() * GHOST_PALETTE.length)]);
+    ghostEl.classList.add("ghost-shake", "ghost-glitch", "ghost-triggered");
+    ghostEl.style.transition = "left 2.4s ease, top 2.4s ease, transform 0.25s ease";
+    setTimeout(() => ghostEl.classList.remove("ghost-shake", "ghost-glitch"), 450);
+    setTimeout(() => {
+      ghostEl.classList.remove("ghost-triggered");
+      ghostSlow = false;
+    }, 3000);
+  }
+
+  window.addEventListener("pointerdown", (e) => {
+    if (lightboxOpen) return;
     if (e.button !== undefined && e.button !== 0) return;
+    if (!pointOnGhost(e.clientX, e.clientY)) return;
+    if (overControl(e.clientX, e.clientY)) return;
     ghostDrag = true; dragMoved = false;
     dragStartX = e.clientX; dragStartY = e.clientY;
     const cs = getComputedStyle(ghostEl);
@@ -1417,6 +1381,7 @@ function initGhost() {
     ghostEl.style.left = dragStartLeft + "px";
     ghostEl.style.top = dragStartTop + "px";
     ghostEl.classList.add("ghost-dragging", "ghost-triggered");
+    deckEl.classList.add("ghost-hover");
     angerStartTimer = setTimeout(() => {
       if (!ghostDrag) return;
       ghostEl.classList.add("ghost-angry");
@@ -1424,11 +1389,14 @@ function initGhost() {
         ghostEl.style.setProperty("--ghost", GHOST_PALETTE[Math.floor(Math.random() * GHOST_PALETTE.length)]);
       }, 140);
     }, 1500);
-    try { ghostEl.setPointerCapture(e.pointerId); } catch {}
-  });
+    e.preventDefault();
+  }, { passive: false });
 
-  ghostEl.addEventListener("pointermove", (e) => {
-    if (!ghostDrag) return;
+  window.addEventListener("pointermove", (e) => {
+    if (!ghostDrag) {
+      deckEl.classList.toggle("ghost-hover", pointOnGhost(e.clientX, e.clientY) && !overControl(e.clientX, e.clientY));
+      return;
+    }
     const dx = e.clientX - dragStartX, dy = e.clientY - dragStartY;
     if (Math.abs(dx) > 5 || Math.abs(dy) > 5) dragMoved = true;
     const rect = ghostSlot.getBoundingClientRect();
@@ -1444,30 +1412,16 @@ function initGhost() {
     ghostDrag = false;
     clearTimeout(angerStartTimer); clearInterval(angerBlinkTimer);
     angerStartTimer = null; angerBlinkTimer = null;
+    deckEl.classList.remove("ghost-hover");
     ghostEl.classList.remove("ghost-dragging", "facing-right", "ghost-angry");
     if (!ghostSlow) ghostEl.classList.remove("ghost-triggered");
     ghostEl.style.transition = "left 1.2s ease, top 1.2s ease, transform 0.25s ease";
+    if (!dragMoved) reactGhost();
   };
 
-  ghostEl.addEventListener("pointerup", endDrag);
-  ghostEl.addEventListener("pointercancel", endDrag);
-
-  let ghostSlow = false;
-  let ghostTouchAlt = 0;
-  ghostEl.addEventListener("click", () => {
-    if (ghostSlow || dragMoved) return;
-    ghostSlow = true;
-    ghostTouchAlt = 1 - ghostTouchAlt;
-    playSfx(ghostTouchAlt ? "ghostTouch1" : "ghostTouch2");
-    ghostEl.style.setProperty("--ghost", GHOST_PALETTE[Math.floor(Math.random() * GHOST_PALETTE.length)]);
-    ghostEl.classList.add("ghost-shake", "ghost-glitch", "ghost-triggered");
-    ghostEl.style.transition = "left 2.4s ease, top 2.4s ease, transform 0.25s ease";
-    setTimeout(() => ghostEl.classList.remove("ghost-shake", "ghost-glitch"), 450);
-    setTimeout(() => {
-      ghostEl.classList.remove("ghost-triggered");
-      ghostSlow = false;
-    }, 3000);
-  });
+  window.addEventListener("pointerup", endDrag);
+  window.addEventListener("pointercancel", endDrag);
+  window.addEventListener("pointerleave", () => deckEl.classList.remove("ghost-hover"));
 
   // Wandering random
   if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
