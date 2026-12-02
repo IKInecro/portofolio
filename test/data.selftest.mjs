@@ -7,7 +7,8 @@ import {
   CRITICAL_ASSETS,
   DOCS,
   POSTERS,
-  QUESTS,
+  REPOS,
+  GITHUB,
   SCREENS,
   ORGS,
   SKILLS,
@@ -21,7 +22,7 @@ test("jumlah konten sesuai data lama", () => {
   assert.equal(POSTERS.length, 16);
   assert.equal(DOCS.length, 158);
   assert.equal(SKILLS.length, 8);
-  assert.equal(QUESTS.length, 4);
+  assert.equal(REPOS.length, 13);
   assert.equal(ORGS.length, 4);
   assert.equal(SCREENS.length, 7);
 });
@@ -72,8 +73,14 @@ test("skills dan quests memakai nilai lama", () => {
     [100, 75, 75, 75, 75, 50, 50, 50],
   );
   assert.equal(SKILLS[0].name, "HTML");
-  assert.equal(QUESTS[0].name, "xampp-CLI");
-  assert.ok(QUESTS.every((q) => q.url.startsWith("https://github.com/IKInecro/")));
+  // Semua repo publik IKInecro, satu entri per repo, tanpa duplikat.
+  assert.equal(REPOS[0].name, "xampp-CLI");
+  assert.ok(REPOS.every((r) => r.url.startsWith("https://github.com/IKInecro/")));
+  assert.equal(new Set(REPOS.map((r) => r.name)).size, REPOS.length);
+  for (const name of ["lock-door-iot-rfid", "web-dw", "booth-mncu", "spin-wheel-SPJB-CUP", "flow-app", "IKInecro"]) {
+    assert.ok(REPOS.some((r) => r.name === name), name);
+  }
+  assert.equal(GITHUB.username, "IKInecro");
 });
 
 test("organisasi lengkap", () => {
@@ -88,6 +95,9 @@ test("organisasi lengkap", () => {
   );
   for (const org of ORGS) {
     assert.ok(existsSync(join(root, org.img)), org.img);
+    // Panel info tidak boleh kopong: ada tugas dan angka.
+    assert.ok(org.duties.length >= 3, `${org.id} duties`);
+    assert.equal(org.stats.length, 3, `${org.id} stats`);
   }
 });
 

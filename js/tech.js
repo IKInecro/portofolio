@@ -1,4 +1,4 @@
-import { TECH_WHY, WEB_PROJECTS } from "./data.js";
+import { REPOS, TECH_WHY, WEB_PROJECTS } from "./data.js";
 import { playSfx } from "./audio.js";
 import { staggerIn } from "./motion.js";
 
@@ -355,34 +355,42 @@ export function renderQuests() {
   const grid = document.getElementById("questGrid");
   if (!grid) return;
   grid.replaceChildren(
-    ...WEB_PROJECTS.map((project) => {
+    ...REPOS.map((repo, index) => {
       const card = document.createElement("a");
       card.className = "quest-card";
-      card.href = project.url;
+      card.href = repo.url;
       card.target = "_blank";
       card.rel = "noopener noreferrer";
-      card.style.setProperty("--accent", project.accent);
+      card.style.setProperty("--accent", repo.accent);
+      card.setAttribute("aria-label", `Buka repo ${repo.name} di GitHub`);
 
       const top = document.createElement("div");
       top.className = "quest-top";
+      const num = document.createElement("span");
+      num.className = "quest-no";
+      num.textContent = String(index + 1).padStart(2, "0");
       const tag = document.createElement("span");
       tag.className = "quest-tag";
-      tag.textContent = "WEB";
+      tag.textContent = repo.lang;
       tag.style.color = "#111111";
-      top.append(tag);
+      const stars = document.createElement("span");
+      stars.className = "quest-stars";
+      stars.textContent = repo.stars > 0 ? "\u2605".repeat(repo.stars) : "";
+      top.append(num, tag, stars);
 
       const title = document.createElement("h3");
-      title.textContent = project.name;
+      title.textContent = repo.name;
       const desc = document.createElement("p");
-      desc.textContent = project.stack.join(" • ");
+      desc.textContent = repo.desc;
       const link = document.createElement("span");
       link.className = "quest-link";
-      link.textContent = "BUKA SITE →";
+      link.textContent = "BUKA REPO \u2192";
 
       card.append(top, title, desc, link);
       return card;
     }),
   );
+  staggerIn(grid, ".quest-card", 8);
 }
 
 export function initTech(ctx = {}) {

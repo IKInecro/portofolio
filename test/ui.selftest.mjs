@@ -19,11 +19,15 @@ test("shell punya loader dan app", () => {
   }
 });
 
-test("tujuh elemen data-screen dan enam tombol menu", () => {
-  assert.equal((html.match(/data-screen=/g) || []).length, 7);
+test("tombol menu tanpa panah dan tanpa nomor", () => {
   const menu = html.match(/<div[^>]*id="menuList"[\s\S]*?<\/div>/);
   assert.ok(menu, "menuList");
   assert.equal((menu[0].match(/<button/g) || []).length, 6);
+  assert.equal((menu[0].match(/data-screen=/g) || []).length, 6);
+  // Panah dan nomor urut sudah dihapus dari kartu menu.
+  assert.doesNotMatch(menu[0], /menu-arrow|menu-index|→/);
+  assert.doesNotMatch(css, /\.menu-arrow/);
+  assert.doesNotMatch(css, /counter\(menu-row\)/);
 });
 
 test("tidak memakai tailwind", () => {
@@ -221,6 +225,30 @@ test("menu: judul dan daftar rata kiri, bukan di tengah", () => {
   assert.doesNotMatch(css, /\.menu-preview/);
 });
 
+test("profil diisi: fakta, keahlian, tautan cepat", () => {
+  for (const cls of ["profile-facts", "profile-traits", "profile-quick"]) {
+    assert.match(html, new RegExp(`class="${cls}"`), cls);
+  }
+  assert.equal((html.match(/class="profile-fact"/g) || []).length, 5);
+  assert.equal((html.match(/class="trait-card"/g) || []).length, 4);
+  assert.equal((html.match(/class="quick-link neo-btn"/g) || []).length, 4);
+  // Tautan cepat benar-benar pindah layar lewat router.
+  assert.match(main, /function handleJump[\s\S]*?go\(button\.dataset\.screen\)/);
+  assert.match(main, /getElementById\("screen-profile"\)[\s\S]*?handleJump/);
+});
+
+test("panel repo github memakai REPOS, bukan LABEL quest", () => {
+  const techSrc = readFileSync(new URL("../js/tech.js", import.meta.url), "utf8");
+  assert.match(techSrc, /import \{[^}]*REPOS[^}]*\} from "\.\/data\.js"/);
+  const block = techSrc.match(/export function renderQuests\(\)[\s\S]*?\n}/)[0];
+  assert.match(block, /REPOS\.map/);
+  assert.doesNotMatch(block, /WEB_PROJECTS/);
+  assert.match(block, /BUKA REPO/);
+  assert.doesNotMatch(techSrc, /QUESTS/);
+  assert.doesNotMatch(html, /QUESTS/);
+  assert.match(html, />REPO GITHUB</);
+});
+
 test("setiap layar punya label aksesibel", () => {
   for (const id of ["menu", "profile", "porto", "tech", "arcade", "org", "dokumenter"]) {
     const section = html.match(new RegExp(`<section id="screen-${id}"[^>]*>`));
@@ -381,7 +409,8 @@ test("layar arcade ada dengan struktur aksesibel", () => {
   assert.match(section[0], /aria-labelledby="[^"]+"/);
   assert.match(html, /id="arcadeGrid"/);
   assert.match(html, /id="arcadeCounter"/);
-  assert.equal((html.match(/data-screen="arcade"/g) || []).length, 1);
+  // Satu di menu, satu tautan cepat di profil.
+  assert.equal((html.match(/data-screen="arcade"/g) || []).length, 2);
 });
 
 test("projects merender dari WEB_PROJECTS dengan tombol demo", () => {

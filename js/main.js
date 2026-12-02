@@ -160,7 +160,14 @@ let profilePage = 0;
 
 let menuFocusIndex = 0;
 
-export function initMenu() {
+function handleJump(event) {
+  const button = event.target.closest("button[data-screen]");
+  if (!button) return;
+  playSfx("select");
+  go(button.dataset.screen);
+}
+
+function initMenu() {
   const list = document.getElementById("menuList");
   if (!list) return;
 
@@ -176,12 +183,9 @@ export function initMenu() {
     });
   }
 
-  list.addEventListener("click", (event) => {
-    const button = event.target.closest("button[data-screen]");
-    if (!button) return;
-    playSfx("select");
-    go(button.dataset.screen);
-  });
+  // Tautan cepat profil + panel organisasi (tombol menu sudah ditangani di blok atas).
+  document.getElementById("screen-profile")?.addEventListener("click", handleJump);
+  document.getElementById("screen-org")?.addEventListener("click", handleJump);
 
   registerArrows("menu", {
     prev() {
@@ -961,8 +965,40 @@ function renderOrgs() {
       sub.className = "org-sub";
       sub.textContent = org.sub;
       const desc = document.createElement("p");
+      desc.className = "org-desc";
       desc.textContent = org.desc;
-      body.append(title, sub, desc);
+
+      const label = document.createElement("p");
+      label.className = "org-list-label";
+      label.textContent = "TANGGUNG JAWAB";
+      const list = document.createElement("ul");
+      list.className = "org-duties";
+      for (const duty of org.duties) {
+        const item = document.createElement("li");
+        item.textContent = duty;
+        list.append(item);
+      }
+
+      const stats = document.createElement("dl");
+      stats.className = "org-stats";
+      for (const [value, name] of org.stats) {
+        const row = document.createElement("div");
+        row.className = "org-stat";
+        const num = document.createElement("dt");
+        num.textContent = value;
+        const tag = document.createElement("dd");
+        tag.textContent = name;
+        row.append(num, tag);
+        stats.append(row);
+      }
+
+      const contact = document.createElement("button");
+      contact.type = "button";
+      contact.className = "org-cta";
+      contact.dataset.screen = "dokumenter";
+      contact.textContent = "LIHAT DOKUMENTASI →";
+
+      body.append(title, sub, desc, label, list, stats, contact);
 
       card.append(photo, body);
       return card;
