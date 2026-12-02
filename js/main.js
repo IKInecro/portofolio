@@ -9,12 +9,8 @@ import {
 } from "./data.js";
 import {
   buildManifest,
-  clampPage,
-  docsPerPage,
   formatCounter,
   hashForScreen,
-  pageCount,
-  paginate,
   progressPercent,
   screenFromHash,
   wrapIndex,
@@ -30,6 +26,7 @@ import {
 } from "./motion.js";
 import { initAudio, unlockAudio, playSfx } from "./audio.js";
 import { initProjects } from "./projects.js";
+import { initDocs } from "./docs.js";
 
 const PRELOAD_CONCURRENCY = 6;
 
@@ -451,6 +448,7 @@ let lightboxItems = [];
 let lightboxIndex = 0;
 let lightboxOpen = false;
 let lastLightboxFocus = null;
+let lastLightboxSource = null;
 const RAIL_VISIBLE = 7;
 
 export function isLightboxOpen() {
@@ -478,7 +476,7 @@ function stepLightbox(delta) {
   playSfx("select");
 }
 
-export function openLightbox(items, index) {
+export function openLightbox(items, index, sourceEl = null) {
   if (!items || !items.length) return;
   lightboxItems = items;
   lightboxIndex = wrapIndex(index, items.length);
@@ -492,6 +490,7 @@ export function openLightbox(items, index) {
   const box = document.getElementById("lightbox");
   if (box) box.hidden = false;
   renderLightbox();
+  lastLightboxSource = sourceEl;
   playSfx("open");
   const close = document.getElementById("lightboxClose");
   if (close) close.focus({ preventScroll: true });
@@ -635,7 +634,6 @@ export function initPosters() {
 /* ---------- Organization and dokumenter ---------- */
 
 let orgPage = 0;
-let docsPage = 0;
 
 function renderOrg() {
   const cards = [...document.querySelectorAll("#orgGrid .org-card")];
@@ -670,85 +668,6 @@ export function initOrg() {
 
   document.getElementById("orgPrev")?.addEventListener("click", () => stepOrg(-1));
   document.getElementById("orgNext")?.addEventListener("click", () => stepOrg(1));
-}
-
-function docsLightboxItems() {
-  return DOCS.map((doc) => ({ src: doc.src, title: `Foto ${doc.id}` }));
-}
-
-function renderDocs() {
-  const grid = document.getElementById("docsGrid");
-  if (!grid) return;
-  const perPage = docsPerPage(window.innerWidth);
-  const totalPages = pageCount(DOCS.length, perPage);
-  docsPage = clampPage(docsPage, DOCS.length, perPage);
-  const visible = paginate(DOCS, docsPage, perPage);
-
-  grid.replaceChildren(
-    ...visible.map((doc) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "doc-thumb";
-      button.dataset.index = String(doc.id - 1);
-      button.setAttribute("aria-label", `Buka foto ${doc.id}`);
-      const image = document.createElement("img");
-      image.src = doc.thumb;
-      image.alt = `Dokumenter ${doc.id}`;
-      image.loading = "lazy";
-      image.decoding = "async";
-      button.appendChild(image);
-      return button;
-    }),
-  );
-
-  grid.dataset.page = String(docsPage);
-  const counter = document.getElementById("docsCounter");
-  if (counter) counter.textContent = formatCounter(docsPage, totalPages);
-  staggerIn(grid, ".doc-thumb", 8);
-  setPageDots(0, -1);
-}
-
-export function initDocs() {
-  const grid = document.getElementById("docsGrid");
-  if (!grid) return;
-
-  grid.addEventListener("click", (event) => {
-    const button = event.target.closest(".doc-thumb");
-    if (!button) return;
-    const index = Number(button.dataset.index);
-    if (!Number.isInteger(index)) return;
-    openLightbox(docsLightboxItems(), index);
-  });
-
-  const stepPage = (delta) => {
-    const perPage = docsPerPage(window.innerWidth);
-    const totalPages = pageCount(DOCS.length, perPage);
-    docsPage = wrapIndex(docsPage + delta, totalPages);
-    playSfx("page");
-    return swapPanel(grid, renderDocs, { x: delta * 22 });
-  };
-
-  document.getElementById("docsPrev")?.addEventListener("click", () => stepPage(-1));
-  document.getElementById("docsNext")?.addEventListener("click", () => stepPage(1));
-
-  registerArrows("dokumenter", {
-    prev() {
-      stepPage(-1);
-    },
-    next() {
-      stepPage(1);
-    },
-  });
-  registerEnter("dokumenter", renderDocs);
-
-  let resizeTimer = 0;
-  window.addEventListener("resize", () => {
-    window.clearTimeout(resizeTimer);
-    resizeTimer = window.setTimeout(() => {
-      if (currentScreen() === "dokumenter") renderDocs();
-      if (currentScreen() === "org") renderOrg();
-    }, 150);
-  });
 }
 
 /* ---------- Router ---------- */
@@ -1310,7 +1229,7 @@ initProfile();
 initTech();
 initPosters();
 initOrg();
-initDocs();
+initDocs({ registerArrows, registerEnter, openLightbox });
 initProjects({ registerArrows, registerEnter });
 
 initRouter();

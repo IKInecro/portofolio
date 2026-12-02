@@ -181,10 +181,11 @@ test("poster carousel dan lightbox terpasang", () => {
 });
 
 test("organization dan dokumenter dipaginasi", () => {
+  const docsSrc = readFileSync(new URL("../js/docs.js", import.meta.url), "utf8");
   assert.match(main, /initOrg/);
   assert.match(main, /initDocs/);
-  assert.match(main, /docsPerPage/);
-  assert.match(main, /paginate/);
+  assert.match(docsSrc, /docsPerPage/);
+  assert.match(docsSrc, /paginate/);
   assert.match(html, /id="docsGrid"[^>]*data-page="0"/);
   assert.match(html, /id="docsCounter"/);
 });
@@ -292,9 +293,10 @@ test("tech memakai staggered panel dan filter", () => {
 });
 
 test("org dan dokumenter memakai transisi halaman", () => {
-  assert.match(main, /function renderDocs[\s\S]*?staggerIn/);
+  const docsSrc = readFileSync(new URL("../js/docs.js", import.meta.url), "utf8");
+  assert.match(docsSrc, /function renderDocs[\s\S]*?staggerIn/);
   assert.match(main, /stepOrg[\s\S]*?swapPanel/);
-  assert.match(main, /stepPage[\s\S]*?swapPanel/);
+  assert.match(docsSrc, /stepPage[\s\S]*?swapPanel/);
 });
 
 test("ghost berada di atas konten layar agar bisa diklik", () => {
@@ -353,4 +355,13 @@ test("projects merender dari WEB_PROJECTS dengan tombol demo", () => {
   assert.match(src, /BUKA SITE/);
   assert.match(src, /noopener noreferrer/);
   assert.doesNotMatch(src, /github\.com\/IKInecro\/(flow-app|BEA|mfls|marco-cake|booth-TAG)/);
+});
+
+test("dokumenter memakai interseksi untuk muat thumbnail", () => {
+  const docsPath = new URL("../js/docs.js", import.meta.url);
+  assert.ok(existsSync(docsPath), "js/docs.js");
+  const docsSrc = readFileSync(docsPath, "utf8");
+  assert.match(docsSrc, /IntersectionObserver/);
+  assert.match(docsSrc, /rootMargin/);
+  assert.doesNotMatch(docsSrc, /image\.loading\s*=\s*"lazy"/);
 });
