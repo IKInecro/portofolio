@@ -147,3 +147,32 @@ export function pulse(element) {
     { duration: 140, easing: "ease-out" },
   );
 }
+
+export async function flipFrom(fromEl, toEl) {
+  if (!fromEl || !toEl || !motionAllowed()) return;
+  if (typeof fromEl.getBoundingClientRect !== "function") return;
+  if (typeof toEl.animate !== "function") return;
+
+  const from = fromEl.getBoundingClientRect();
+  const to = toEl.getBoundingClientRect();
+  if (!from.width || !to.width || !to.height) return;
+
+  const scaleX = from.width / to.width;
+  const scaleY = from.height / to.height;
+  const dx = from.left + from.width / 2 - (to.left + to.width / 2);
+  const dy = from.top + from.height / 2 - (to.top + to.height / 2);
+
+  const out = animate(
+    toEl,
+    [
+      {
+        opacity: 0.25,
+        transform: `translate(${dx}px, ${dy}px) scale(${scaleX}, ${scaleY})`,
+      },
+      { opacity: 1, transform: "translate(0, 0) scale(1, 1)" },
+    ],
+    { duration: 280, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "both" },
+  );
+  await settle(out, 500);
+  out?.cancel();
+}

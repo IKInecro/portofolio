@@ -9,6 +9,7 @@ import {
   isNavLocked,
   transitionScreen,
   swapPanel,
+  flipFrom,
 } from "../js/motion.js";
 
 test("arah transisi forward dan back", () => {
@@ -45,4 +46,9 @@ test("swapPanel tetap menjalankan update tanpa Web Animations API", async () => 
   let updated = false;
   await swapPanel({}, () => { updated = true; });
   assert.equal(updated, true);
+});
+
+test("flipFrom aman tanpa Web Animations", async () => {
+  const resolved = await flipFrom(null, null);
+  assert.equal(resolved, undefined);
 });

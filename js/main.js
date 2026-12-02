@@ -20,6 +20,7 @@ import {
   swapPanel,
   transitionScreen,
   unlockNav,
+  flipFrom,
 } from "./motion.js";
 import { initAudio, unlockAudio, playSfx } from "./audio.js";
 import { initProjects } from "./projects.js";
@@ -433,10 +434,19 @@ export function openLightbox(items, index, sourceEl = null) {
   playSfx("open");
   const close = document.getElementById("lightboxClose");
   if (close) close.focus({ preventScroll: true });
+  runFlipIn();
 }
 
 export function closeLightbox() {
   if (!lightboxOpen) return;
+  const fromImage = document.getElementById("lightboxImage");
+  if (lastLightboxSource && fromImage) {
+    const target = lastLightboxSource.getBoundingClientRect();
+    if (target.width && target.height) {
+      flipFrom(fromImage, lastLightboxSource);
+    }
+  }
+  lastLightboxSource = null;
   lightboxOpen = false;
   const box = document.getElementById("lightbox");
   if (box) box.hidden = true;
@@ -458,6 +468,17 @@ export function closeLightbox() {
   } else {
     const activeScreen = document.querySelector(".screen.is-active");
     if (activeScreen) focusHeading(activeScreen);
+  }
+}
+
+function runFlipIn() {
+  const image = document.getElementById("lightboxImage");
+  if (!lastLightboxSource || !image) return;
+  const start = () => flipFrom(lastLightboxSource, image);
+  if (typeof image.decode === "function") {
+    image.decode().then(start).catch(start);
+  } else {
+    start();
   }
 }
 
@@ -548,7 +569,8 @@ export function initPosters() {
   document.getElementById("posterPrev")?.addEventListener("click", () => stepPoster(-1));
   document.getElementById("posterNext")?.addEventListener("click", () => stepPoster(1));
 
-  const openCurrent = () => openLightbox(posterItems(), posterIndex);
+  const openCurrent = () =>
+    openLightbox(posterItems(), posterIndex, document.getElementById("posterImage"));
   document.getElementById("posterStage")?.addEventListener("click", openCurrent);
   document.getElementById("posterFull")?.addEventListener("click", openCurrent);
 
