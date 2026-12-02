@@ -183,7 +183,14 @@ function initMenu() {
     });
   }
 
-  // Tautan cepat profil + panel organisasi (tombol menu sudah ditangani di blok atas).
+  list.addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-screen]");
+    if (!button) return;
+    playSfx("select");
+    go(button.dataset.screen);
+  });
+
+  // Tautan cepat profil + panel organisasi.
   document.getElementById("screen-profile")?.addEventListener("click", handleJump);
   document.getElementById("screen-org")?.addEventListener("click", handleJump);
 
@@ -282,6 +289,32 @@ export function initProfile() {
     if (currentScreen() === "profile") renderProfile();
   });
 
+  // 0. Hero profil desktop: pangkas bio sampai blok intro muat tanpa scroll.
+  // Baris intro berbagi 1fr; sisa ruang di bawahnya kecil, jadi hitung dari
+  // jarak bawah elemen terakhir ke dasar panggung dan longgarkan 2px.
+  const fitProfileHero = () => {
+    const screenEl = document.getElementById("screen-profile");
+    const bio = screenEl && screenEl.querySelector(".profile-bio-text");
+    const stageEl = screenEl && screenEl.querySelector(".profile-stage");
+    const intro = screenEl && screenEl.querySelector(".profile-intro");
+    if (!bio || !stageEl || !intro) return;
+    bio.style.webkitLineClamp = "";
+    if (window.innerWidth < 901) return;
+    const base = stageEl.getBoundingClientRect().bottom;
+    const over = () => {
+      const last = intro.lastElementChild;
+      return last.getBoundingClientRect().bottom - base;
+    };
+    let clamp = 12;
+    while (over() > 1 && clamp > 2) {
+      clamp -= 1;
+      bio.style.webkitLineClamp = String(clamp);
+    }
+  };
+  const scheduleFit = () => requestAnimationFrame(fitProfileHero);
+  document.addEventListener("DOMContentLoaded", scheduleFit, { once: true });
+  window.addEventListener("resize", scheduleFit);
+
   // 1. 3D Tilt Card + Glare Interaction
   const profileCard = document.getElementById("profileCard");
   const tiltGlare = profileCard?.querySelector(".tilt-glare");
@@ -290,7 +323,10 @@ export function initProfile() {
       const rect = profileCard.getBoundingClientRect();
       const x = (e.clientX - rect.left) / rect.width - 0.5;
       const y = (e.clientY - rect.top) / rect.height - 0.5;
-      profileCard.style.transform = `perspective(700px) rotateX(${y * -14}deg) rotateY(${x * 14}deg) translateZ(20px)`;
+      // Tanpa translateZ: kedipan 2D cukup dari rotasi. translateZ dalam
+      // perspektif menskalakan kartu ke arah kursor, jadi ukurannya berubah
+      // (termasuk saat software raster) dan tata letak ikut bergeser.
+      profileCard.style.transform = `perspective(700px) rotateX(${y * -14}deg) rotateY(${x * 14}deg)`;
       if (tiltGlare) {
         const px = ((e.clientX - rect.left) / rect.width) * 100;
         const py = ((e.clientY - rect.top) / rect.height) * 100;
@@ -835,12 +871,19 @@ function onGlobalKeydown(event) {
     return;
   }
 
-  if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+  // Kiri/kanan tidak dipakai untuk menggulir. Di layar menu tombol panah
+  // dipakai untuk menyorot, jadi jangan dibajak ke handler swipe.
+  if (
+    (event.key === "ArrowLeft" || event.key === "ArrowRight") &&
+    current !== "menu"
+  ) {
     const handler = arrowHandlers.get(current);
-    if (!handler) return;
-    event.preventDefault();
-    if (event.key === "ArrowLeft") handler.prev();
-    else handler.next();
+    if (handler) {
+      event.preventDefault();
+      if (event.key === "ArrowLeft") handler.prev();
+      else handler.next();
+      return;
+    }
   }
 
   if (event.key === "ArrowUp" || event.key === "ArrowDown") {

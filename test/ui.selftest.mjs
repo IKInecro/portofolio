@@ -326,6 +326,28 @@ test("router memakai motion director dan nav lock", () => {
   assert.match(main, /staggerIn/);
 });
 
+test("arcade dua screenshot tumpuk atas-bawah dan utuh", () => {
+  const css = readFileSync(new URL("../css/style.css", import.meta.url), "utf8");
+  const blocks = [...css.matchAll(/\n\.project-shots \{[\s\S]*?\n\}/g)].map((m) => m[0]);
+  const shots = blocks.at(-1);
+  assert.match(shots, /flex-direction:\s*column/);
+  assert.doesNotMatch(shots, /grid-template-columns:\s*repeat\(2/);
+  assert.match(css, /\.project-shot img \{[\s\S]*?object-fit:\s*contain/);
+});
+
+test("profil di layar sempit: satu aliran, tidak ada yang meluap", () => {
+  const css = readFileSync(new URL("../css/style.css", import.meta.url), "utf8");
+  assert.match(css, /@media \(max-width: 900px\) \{\s*\n\s*\.profile-stage \{[\s\S]*?flex-direction:\s*column/);
+  // Foto profil tidak lagi abu-abu saat diam (dulu grayscale 100%).
+  const img = css.match(/\.profile-img-box img \{[\s\S]*?\n\}/g).at(-1);
+  assert.doesNotMatch(img, /grayscale\(1|grayscale\(100%/);
+});
+
+test("menu memakai satu skala tipografi responsif antar breakpoint", () => {
+  const css = readFileSync(new URL("../css/style.css", import.meta.url), "utf8");
+  assert.match(css, /\.menu-row \.menu-label \{[\s\S]*?font-size:\s*clamp\(/);
+});
+
 test("kartu menu kotak penuh tanpa radius dan tanpa aksen samping", () => {
   const css = readFileSync(new URL("../css/style.css", import.meta.url), "utf8");
   // Blok aktif adalah yang beranotasi (blok lama tanpa radius sudah tidak berlaku).

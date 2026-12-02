@@ -4525,7 +4525,7 @@ header.chrome,
 
 
   .menu-label {
-    font-size: 15px;
+    font-size: clamp(15px, 4.6vw, 19px);
   }
 
   .menu-list {
@@ -5519,5 +5519,1020 @@ header.chrome,
     -webkit-line-clamp: 4;
     -webkit-box-orient: vertical;
     overflow: hidden;
+  }
+}
+
+
+/* =====================================================================
+   ===== RONDE 6 — LAYOUT RESPONSIF: menu, profil, tech stack, arcade =====
+   Blok ini sengaja di akhir file: override layout lama tanpa menyentuh
+   efek (glitch menu, tilt, glow). Ukuran pakai clamp agar skala mulus.
+   ===================================================================== */
+
+/* ---------- 1. MENU: satu skala tipografi + ritme di semua lebar ---------- */
+
+.menu-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-areas:
+    "head"
+    "list" !important;
+  align-content: center;
+  justify-items: stretch;
+  gap: clamp(14px, 3.2vh, 34px) !important;
+  width: min(940px, 92vw) !important;
+  height: 100%;
+  padding: clamp(14px, 4vh, 48px) 0;
+}
+
+.menu-head {
+  max-width: none;
+  width: 100%;
+  text-align: left;
+}
+
+.menu-list,
+#menuList {
+  max-width: none;
+  width: 100%;
+  display: grid;
+  gap: clamp(8px, 1.5vh, 13px) !important;
+  align-content: start;
+}
+
+/* Ukuran kartu: tiap-tiap --baris-tinggi, jumlah baris 6. */
+.menu-row {
+  min-height: 0 !important;
+  padding: 0 !important;
+  align-content: stretch;
+}
+
+.menu-row .menu-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: clamp(46px, 8.6vh, 82px);
+  padding: 0 clamp(16px, 2.6vw, 26px);
+  font-size: clamp(15px, 2.05vw, 27px) !important;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+}
+
+/* Panah dekoratif lewat ::after label, ikut memudar saat disorot. */
+.menu-row .menu-label::after {
+  content: "\2192";
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  font-size: 0.82em;
+  font-weight: 800;
+  opacity: 0.45;
+  transform: translateX(0);
+  transition: transform 160ms ease, opacity 160ms ease;
+}
+
+.menu-row:hover .menu-label::after,
+.menu-row:focus-visible .menu-label::after,
+.menu-row.is-focused .menu-label::after {
+  opacity: 1;
+  transform: translateX(6px);
+}
+
+/* Layar pendek di desktop (laptop 640-700px): kecilkan judul, bukan kartu. */
+@media (max-height: 720px) and (min-width: 1024px) {
+  #menuHeading.brutal-headline {
+    font-size: clamp(2.4rem, 5vw, 4rem) !important;
+  }
+
+  .menu-stage {
+    gap: clamp(10px, 2vh, 22px) !important;
+    padding: clamp(8px, 2vh, 20px) 0;
+  }
+}
+
+/* HP potret: kartu selebar layar, judul di atas, daftar mengisi tengah. */
+@media (max-width: 1023px) {
+  .menu-stage {
+    width: min(600px, 92vw) !important;
+    align-content: center;
+  }
+
+  #menuHeading.brutal-headline {
+    font-size: clamp(2.2rem, 11.5vw, 3.4rem) !important;
+    text-align: left;
+  }
+
+  .menu-head {
+    text-align: left !important;
+    align-items: flex-start !important;
+  }
+
+  .menu-row .menu-label {
+    min-height: clamp(48px, 8.4vh, 64px);
+    font-size: clamp(15px, 4.8vw, 21px) !important;
+    padding: 0 clamp(14px, 4vw, 20px);
+  }
+}
+
+/* HP pendek berbayang (360x640 & sejenis): padatkan ritme. */
+@media (max-width: 1023px) and (max-height: 640px) {
+  .menu-stage {
+    gap: 10px !important;
+    padding: 10px 0;
+  }
+
+  .menu-list,
+  #menuList {
+    gap: 7px !important;
+  }
+
+  .menu-row .menu-label {
+    min-height: 42px;
+    font-size: 16px !important;
+  }
+}
+
+/* Landscape HP: judul kiri, daftar kanan supaya tidak terpotong. */
+@media (max-width: 1023px) and (max-height: 500px) and (orientation: landscape) {
+  .menu-stage {
+    width: min(860px, 94vw) !important;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr) !important;
+    grid-template-areas: "head list" !important;
+    align-items: center;
+    gap: clamp(16px, 4vw, 40px) !important;
+    padding: 8px 0;
+  }
+
+  #menuHeading.brutal-headline {
+    font-size: clamp(2rem, 7vw, 3.2rem) !important;
+  }
+
+  .menu-list,
+  #menuList {
+    gap: 6px !important;
+  }
+
+  .menu-row .menu-label {
+    min-height: 34px;
+    font-size: clamp(13px, 2.2vw, 17px) !important;
+  }
+
+  .menu-row {
+    border-width: 2px;
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+}
+
+/* ---------- 2. PROFIL — desktop dirapikan, mobile dirombak ---------- */
+
+/* Desktop/tablet lebar: kartu dan intro sejajar atas, tinggi seimbang. */
+@media (min-width: 901px) {
+  .profile-stage {
+    align-items: start !important;
+    align-content: center !important;
+    grid-template-columns: clamp(240px, 24vw, 310px) minmax(0, 1fr) !important;
+    gap: clamp(24px, 3.4vw, 48px) !important;
+    padding-top: clamp(16px, 3.4vh, 34px);
+    padding-bottom: clamp(16px, 3.4vh, 34px);
+  }
+
+  #profileCard {
+    margin-top: 0;
+    align-self: start;
+  }
+
+  .profile-intro {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: clamp(8px, 1.4vh, 14px);
+    border-left-width: 0 !important;
+    padding-left: 0 !important;
+    min-height: 0;
+    overflow: visible;
+  }
+
+  .profile-intro > * + * {
+    margin-top: 0 !important;
+  }
+
+  .profile-intro .display-title {
+    margin: 0 !important;
+  }
+
+  .profile-headline {
+    font-size: clamp(2.2rem, 3.8vw, 3.4rem) !important;
+    line-height: 1 !important;
+  }
+
+  .profile-intro .bio-card {
+    padding: clamp(12px, 1.8vh, 18px);
+  }
+}
+
+/* Desktop pendek (tinggi < 760): kompak tapi tetap rata. */
+@media (min-width: 901px) and (max-height: 760px) {
+  .profile-intro {
+    gap: 8px;
+  }
+
+  .profile-intro .profile-bio-text {
+    display: -webkit-box;
+    -webkit-line-clamp: 5;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .trait-card h4 {
+    font-size: 12.5px;
+  }
+
+  .trait-card p {
+    display: none;
+  }
+
+  .profile-fact {
+    padding: 6px 8px;
+  }
+}
+
+/* Mobile & tablet potret: satu kolom rapi, kartu foto dipecah 2 kolom. */
+@media (max-width: 900px) {
+  .profile-stage {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    gap: 9px !important;
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+    overflow-y: auto !important;
+    overflow-x: hidden;
+    padding: 4px 2px 22px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .profile-page[data-page="0"] {
+    display: contents !important;
+  }
+
+  .profile-page[data-page="1"] {
+    display: none !important;
+  }
+
+  #profileCard {
+    display: grid !important;
+    grid-template-columns: clamp(104px, 30vw, 150px) minmax(0, 1fr);
+    grid-template-areas:
+      "photo name"
+      "photo tagline"
+      "socials socials";
+    align-items: center;
+    column-gap: clamp(10px, 3vw, 16px);
+    row-gap: 2px;
+    width: 100% !important;
+    max-width: 520px !important;
+    margin: 0 auto !important;
+    padding: 10px 12px 12px !important;
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+
+  .profile-photo-wrap {
+    grid-area: photo;
+    margin-bottom: 0 !important;
+  }
+
+  .profile-name-card {
+    grid-area: name;
+    align-self: end;
+    margin: 0 !important;
+    font-size: clamp(17px, 5.4vw, 22px) !important;
+    line-height: 1.05;
+  }
+
+  .profile-tagline {
+    grid-area: tagline;
+    align-self: start;
+    margin: 2px 0 0 !important;
+    font-size: clamp(8.5px, 2.4vw, 10.5px) !important;
+    line-height: 1.3;
+  }
+
+  .profile-card-socials {
+    grid-area: socials;
+    display: flex !important;
+    justify-content: flex-start;
+    gap: 8px !important;
+    margin-top: 10px !important;
+    padding-top: 9px;
+    border-top: 2px dashed var(--ink);
+  }
+
+  .profile-intro {
+    display: flex !important;
+    flex-direction: column;
+    gap: 10px !important;
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+    border-left-width: 0 !important;
+    padding-left: 0 !important;
+  }
+
+  .profile-intro > * + * {
+    margin-top: 0 !important;
+  }
+
+  .profile-intro .display-title {
+    margin: 0 !important;
+  }
+
+  .profile-headline {
+    font-size: clamp(1.6rem, 8vw, 2.4rem) !important;
+    line-height: 0.98 !important;
+  }
+
+  .profile-intro .bio-card {
+    padding: 10px 12px;
+  }
+
+  .profile-intro .magnetic-pills-wrap,
+  .profile-facts,
+  .profile-quick {
+    gap: 6px !important;
+  }
+
+  /* Inti profil cukup: paragraf pertama + ringkasan. Rincian ada di proyek,
+     organisasi, dan tech stack — biar layar tidak jadi kolom teks panjang. */
+  .profile-bio-text {
+    display: -webkit-box !important;
+    -webkit-line-clamp: 5;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .profile-intro .profile-bio-text,
+  .profile-bio-text {
+    font-size: clamp(10.5px, 2.9vw, 12.5px) !important;
+    line-height: 1.42 !important;
+  }
+
+  .profile-fact {
+    padding: 6px 8px !important;
+  }
+
+  .profile-intro .profile-bio-text,
+  .profile-bio-text {
+    display: block !important;
+    -webkit-line-clamp: unset !important;
+    font-size: clamp(11px, 3.1vw, 13px) !important;
+    line-height: 1.5 !important;
+  }
+
+  .profile-intro .magnetic-pills-wrap {
+    display: flex !important;
+    flex-wrap: wrap;
+    gap: 6px !important;
+  }
+
+  .profile-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 7px !important;
+  }
+
+  .profile-fact:nth-child(n) {
+    display: flex !important;
+    border-radius: 0 !important;
+    border-width: 2px;
+    padding: 7px 9px !important;
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+
+  .profile-traits {
+    display: none !important;
+  }
+
+  .profile-quick {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 7px !important;
+  }
+
+  .quick-link {
+    border-radius: 0 !important;
+    border-width: 2px;
+    padding: 10px 12px;
+    font-size: 10px;
+  }
+}
+
+/* Tablet potret (521-900): satu alur baca, kartu jadi spanduk horizontal. */
+@media (min-width: 521px) and (max-width: 900px) {
+  .profile-stage {
+    align-items: center !important;
+  }
+
+  #profileCard {
+    max-width: 560px !important;
+    margin: 0 auto !important;
+  }
+
+  .profile-intro {
+    display: flex !important;
+  }
+
+  .profile-facts {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  }
+
+  .profile-facts .profile-fact {
+    padding: 7px 5px !important;
+  }
+
+  .profile-facts .fact-value {
+    font-size: 10px;
+  }
+
+  .profile-facts .fact-label {
+    font-size: 7px;
+    letter-spacing: 0.08em;
+  }
+
+  .profile-quick {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .quick-link {
+    justify-content: flex-start;
+    gap: 10px;
+  }
+}
+
+/* HP sangat sempit (≤360): satu angka per baris fakta tetap nyaman. */
+@media (max-width: 360px) {
+  .profile-facts {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .profile-quick {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .profile-card-socials {
+    gap: 6px !important;
+  }
+
+  .social-icon-btn {
+    width: 34px !important;
+    height: 34px !important;
+  }
+}
+
+/* ---------- 2b. PROFIL DESKTOP — hero tanam biar seimbang ---------- */
+@media (min-width: 901px) {
+  /* Layar profil = 2 baris: kartu (auto) + isi intro (1fr, boleh dipangkas). */
+  #screen-profile.is-active {
+    grid-template-rows: minmax(0, 1fr) !important;
+    align-content: center;
+  }
+
+  #screen-profile .profile-stage {
+    display: block !important;
+    width: min(1160px, 100%);
+    height: auto;
+    align-self: center;
+    padding: clamp(10px, 1.8vh, 18px) clamp(14px, 1.8vw, 26px);
+  }
+
+  #screen-profile .profile-page[data-page="0"] {
+    display: grid !important;
+    grid-template-columns: clamp(150px, 17vw, 230px) minmax(0, 1fr);
+    column-gap: clamp(16px, 2.2vw, 30px);
+    align-items: stretch;
+    margin: 0 !important;
+  }
+
+  #screen-profile #profileCard {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    display: block;
+    width: 100%;
+    padding: clamp(10px, 1.6vh, 16px);
+  }
+
+  #screen-profile .profile-photo-wrap {
+    position: relative;
+    aspect-ratio: auto;
+    min-height: 190px;
+    margin: 0;
+  }
+
+  #screen-profile .profile-img-box {
+    height: 100%;
+    aspect-ratio: auto !important;
+    border-width: 4px;
+  }
+
+  #screen-profile .profile-img-box img {
+    object-position: center top;
+  }
+
+  /* Di hero, ikon sosial cukup ikon kecil (foto yang jadi fokus). */
+  #screen-profile .social-icon-btn {
+    width: 30px;
+    height: 30px;
+    border-width: 2px;
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+
+  /* Foto terang di belakang judul: garis + bayangan blok biar tetap terbaca. */
+  .profile-headline,
+  .profile-headline .glitch-text {
+    -webkit-text-stroke: 1.5px var(--ink);
+    paint-order: stroke fill;
+  }
+
+  .profile-headline .glitch-outline {
+    -webkit-text-stroke: 3px var(--white);
+    transform: translate(4px, 4px);
+  }
+
+  #screen-profile .profile-intro {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: clamp(7px, 1.2vh, 12px);
+    min-width: 0;
+  }
+
+  #screen-profile .bio-card {
+    background: var(--white);
+  }
+
+  /* Di dalam hero: pill dominan, fakta 2 baris 3+2, tautan satu baris. */
+  #screen-profile .profile-facts {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  #screen-profile .profile-facts .profile-fact:nth-child(-n + 3) {
+    grid-column: span 2;
+  }
+
+  #screen-profile .profile-facts .profile-fact:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+
+  #screen-profile .profile-quick {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  /* Teks bio mengikuti tinggi layar, bukan lebar; dipangkas rapi. */
+  #screen-profile .profile-bio-text {
+    font-size: clamp(11px, 1.85vh, 13.5px);
+    line-height: 1.42;
+    display: -webkit-box;
+    -webkit-line-clamp: 6;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  #screen-profile .quick-link {
+    padding: 6px 9px;
+  }
+
+  @media (max-height: 720px) {
+    #screen-profile .profile-intro {
+      gap: 7px;
+    }
+
+    #screen-profile #profileCard {
+      padding: 10px 12px;
+      background:
+        linear-gradient(180deg, var(--yellow) 0 5px, transparent 5px),
+        var(--white);
+      background-origin: border-box;
+    }
+
+    #screen-profile .profile-photo-wrap {
+      min-height: 168px;
+    }
+
+    #screen-profile .profile-intro .display-title {
+      font-size: clamp(1.9rem, 3.2vw, 2.6rem) !important;
+    }
+  }
+}
+
+/* Warna foto & sorot hover: tidak ada elemen yang berubah abu-abu saat
+   disentuh kursor. Dulu foto jadi grayscale(100%) lalu berwarna saat hover,
+   zoom-nya memperbesar kotak dan mendorong tetangga -> kartu bergetar. */
+.profile-img-box {
+  background: var(--yellow);
+}
+
+.profile-img-box img {
+  filter: contrast(1.04) saturate(1.08);
+  transform: scale(1);
+  transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1), filter 260ms ease;
+}
+
+/* Zoom di dalam kotak (overflow hidden), bukan memperbesar kotak. */
+.profile-img-box:hover img,
+.profile-img-box:focus-within img {
+  filter: contrast(1.02) saturate(1.18);
+  transform: scale(1.06);
+}
+
+/* Halftone dibuat dari warna aksen, bukan abu-abu bertitik hitam. */
+.halftone-frame {
+  background-image:
+    radial-gradient(var(--blue) 1px, transparent 1.4px),
+    radial-gradient(var(--pink) 1px, transparent 1.4px);
+  background-size: 6px 6px, 12px 12px;
+  background-position: 0 0, 3px 3px;
+  opacity: 0.4;
+}
+
+#profileCard:hover::after {
+  background: var(--pink);
+}
+
+/* Sorot block: garis tebal berwarna di atas + latar aksen lembut. */
+.profile-fact {
+  transition: transform 90ms steps(2, end), box-shadow 90ms steps(2, end), background-color 90ms linear;
+  border-top-width: 6px;
+  border-top-color: var(--ink);
+  border-radius: 0;
+}
+
+.profile-fact:nth-child(1) { border-top-color: var(--blue); }
+.profile-fact:nth-child(2) { border-top-color: var(--orange); }
+.profile-fact:nth-child(3) { border-top-color: var(--green); }
+.profile-fact:nth-child(4) { border-top-color: var(--pink); }
+.profile-fact:nth-child(5) { border-top-color: var(--yellow); }
+
+.profile-fact:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+
+.profile-fact:nth-child(1):hover { background: rgba(0, 56, 255, 0.12); }
+.profile-fact:nth-child(2):hover { background: rgba(255, 85, 0, 0.14); }
+.profile-fact:nth-child(3):hover { background: rgba(34, 197, 94, 0.18); }
+.profile-fact:nth-child(4):hover { background: rgba(255, 77, 141, 0.16); }
+.profile-fact:nth-child(5):hover { background: rgba(250, 204, 21, 0.28); }
+
+.trait-card {
+  border-radius: 0;
+}
+
+/* ---------- 3. TECH STACK — mobile: rak 2-3 kolom rapat, header rapi ---------- */
+
+#screen-tech {
+  background: #0d1117 !important;
+}
+
+#screen-tech .tech-header-wrap {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: stretch;
+  gap: 8px;
+  width: 100%;
+}
+
+#screen-tech .tab-row {
+  width: 100% !important;
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0 !important;
+}
+
+#screen-tech .tab {
+  padding: 9px 8px !important;
+  font-size: clamp(9px, 1.2vw, 11px) !important;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#screen-tech .tech-shelf {
+  padding-right: 6px !important;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 900px) {
+  #screen-tech .tech-shelf {
+    padding: 2px 2px 10px !important;
+    margin-right: -2px;
+  }
+
+  #screen-tech .tech-panel.is-active {
+    padding: 0 !important;
+  }
+}
+
+#screen-tech .tech-group-head {
+  gap: 6px;
+  margin-bottom: 6px;
+  padding-bottom: 5px;
+}
+
+#screen-tech .tech-group-head h3 {
+  font-size: 11px !important;
+  letter-spacing: 0.12em;
+}
+
+#screen-tech .tech-group-note {
+  font-size: 8px;
+}
+
+/* Kartu ringkas: ikon di kiri, nama di kanan, tanpa ruang terbuang. */
+#screen-tech .tech-group-row {
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)) !important;
+  gap: 8px !important;
+}
+
+#screen-tech .tech-icon-card {
+  grid-template-columns: 32px minmax(0, 1fr) auto !important;
+  gap: 8px !important;
+  min-height: 48px !important;
+  padding: 6px 8px !important;
+  border-width: 2px !important;
+  border-left-width: 4px !important;
+  border-radius: 0 !important;
+  box-shadow: 3px 3px 0 #000 !important;
+}
+
+#screen-tech .tech-icon-card:hover,
+#screen-tech .tech-icon-card:focus-visible {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 #000 !important;
+}
+
+#screen-tech .tech-icon-box {
+  width: 32px !important;
+  height: 32px !important;
+  padding: 4px !important;
+  border-radius: 0 !important;
+}
+
+#screen-tech .tech-card-name {
+  font-size: 11px !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+#screen-tech .tech-card-type {
+  font-size: 7.5px !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#screen-tech .tech-card-slot {
+  font-size: 8px !important;
+}
+
+@media (max-width: 900px) {
+  #screen-tech.is-active {
+    grid-template-rows: auto auto minmax(0, 1fr) !important;
+    gap: 8px !important;
+  }
+
+  #screen-tech .github-player-hud {
+    display: flex !important;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 10px !important;
+    border-radius: 0 !important;
+    box-shadow: 3px 3px 0 #000 !important;
+  }
+
+  #screen-tech .gh-profile-link {
+    font-size: 9px !important;
+    padding: 5px 8px !important;
+    white-space: nowrap;
+  }
+
+  #screen-tech .player-stats-mini span strong {
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 900px) {
+  #screen-tech .tech-group-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+
+  #screen-tech .tech-group-head {
+    margin-bottom: 5px;
+    padding-bottom: 4px;
+  }
+
+  #screen-tech .tech-icon-card {
+    min-height: 42px !important;
+    padding: 4px 7px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  #screen-tech .github-player-hud {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 6px 9px !important;
+  }
+
+  #screen-tech .player-avatar {
+    display: none !important;
+  }
+
+  #screen-tech .gh-profile-link {
+    margin-left: auto;
+    flex: 0 0 auto;
+  }
+
+  #screen-tech .tech-card-type {
+    display: none !important;
+  }
+
+  #screen-tech .tech-group-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+
+  #screen-tech .tech-icon-card {
+    grid-template-columns: 26px minmax(0, 1fr) !important;
+    gap: 6px !important;
+    padding: 5px 7px !important;
+    min-height: 44px !important;
+  }
+
+  #screen-tech .tech-icon-box {
+    width: 26px !important;
+    height: 26px !important;
+    padding: 3px !important;
+  }
+
+  #screen-tech .tech-card-name {
+    font-size: 10px !important;
+  }
+
+  #screen-tech .tech-card-type {
+    font-size: 7px !important;
+  }
+
+  #screen-tech .tech-card-slot {
+    display: none !important;
+  }
+
+  #screen-tech .tech-group-note {
+    display: none !important;
+  }
+}
+
+@media (max-width: 340px) {
+  #screen-tech .tech-group-row {
+    gap: 5px !important;
+  }
+
+  #screen-tech .tech-icon-card {
+    grid-template-columns: 22px minmax(0, 1fr) !important;
+    min-height: 40px !important;
+    padding: 3px 5px !important;
+  }
+
+  #screen-tech .tech-icon-box {
+    width: 22px !important;
+    height: 22px !important;
+    padding: 2px !important;
+  }
+
+  #screen-tech .tech-card-name {
+    font-size: 9.5px !important;
+    letter-spacing: 0;
+  }
+}
+
+/* ---------- 4. ARCADE — screenshot atas-bawah (vertikal) ---------- */
+
+.project-screen {
+  display: block !important;
+  min-height: 0;
+}
+
+.project-shots {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 2.4vh, 22px) !important;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: clamp(8px, 1.6vh, 16px) !important;
+  overflow: hidden;
+}
+
+.project-shot {
+  position: relative;
+  flex: 0 1 auto;
+  width: auto !important;
+  height: auto !important;
+  max-width: 100% !important;
+  max-height: calc((100% - clamp(12px, 2.4vh, 22px)) / 2) !important;
+  aspect-ratio: 1366 / 768;
+  border: 3px solid var(--ink);
+  box-shadow: 5px 5px 0 var(--ink);
+  background: #0d1117;
+  overflow: hidden;
+}
+
+.project-shot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: contain;
+  object-position: center;
+}
+
+/* Sidebar body harus muat penuh: tag stack dipangkas ke satu baris. */
+.project-stack {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  overflow: hidden;
+  gap: 5px !important;
+}
+
+.project-stack li {
+  flex: 0 0 auto;
+  padding: 2px 7px !important;
+  font-size: 9px !important;
+  white-space: nowrap;
+}
+
+.project-stack li:nth-child(n + 4) {
+  display: none;
+}
+
+@media (min-width: 901px) {
+  .project-card.is-active {
+    grid-template-columns: minmax(0, 1.45fr) minmax(300px, 0.85fr) !important;
+  }
+
+  /* Dua foto tumpuk memakai lebar panggung; tinggi dibatasi wadah. */
+  .project-shots {
+    align-items: stretch;
+    gap: clamp(10px, 1.4vh, 16px) !important;
+    padding: 0 !important;
+  }
+
+  .project-card.is-active .project-screen {
+    padding: clamp(10px, 1.4vw, 16px);
+  }
+
+  .project-shot {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: calc((100% - clamp(10px, 1.4vh, 16px)) / 2) !important;
+    align-self: center;
+  }
+}
+
+@media (max-width: 900px) {
+  .project-stack li:nth-child(n + 4) {
+    display: list-item;
+  }
+
+  .project-stack {
+    flex-wrap: wrap !important;
+    max-height: 20px;
+  }
+
+  .project-screen {
+    display: block !important;
+  }
+
+  .project-shots {
+    gap: 10px !important;
+  }
+
+  .project-shot {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: none !important;
+    aspect-ratio: 1366 / 768;
+    box-shadow: 4px 4px 0 var(--ink);
   }
 }
