@@ -19,11 +19,13 @@ test("shell punya loader dan app", () => {
   }
 });
 
-test("tujuh elemen data-screen dan enam tombol menu", () => {
-  assert.equal((html.match(/data-screen=/g) || []).length, 7);
+test("enam elemen data-screen dan lima tombol menu", () => {
+  assert.equal((html.match(/data-screen=/g) || []).length, 6);
   const menu = html.match(/<div[^>]*id="menuList"[\s\S]*?<\/div>/);
   assert.ok(menu, "menuList");
-  assert.equal((menu[0].match(/<button/g) || []).length, 6);
+  assert.equal((menu[0].match(/<button/g) || []).length, 5);
+  // Layar guild/organization sudah dihapus total.
+  assert.doesNotMatch(html, /screen-org|data-screen="org"|ORGANIZATION/);
 });
 
 test("tidak memakai tailwind", () => {
@@ -51,7 +53,6 @@ test("semua layar dan kontrol inti ada", () => {
     "screen-profile",
     "screen-porto",
     "screen-tech",
-    "screen-org",
     "screen-dokumenter",
     "menuList",
     "posterStage",
@@ -180,9 +181,9 @@ test("poster carousel dan lightbox terpasang", () => {
   assert.match(html, /aria-modal="true"/);
 });
 
-test("organization dan dokumenter dipaginasi", () => {
+test("dokumenter dipaginasi, organization tidak ada", () => {
   const docsSrc = readFileSync(new URL("../js/docs.js", import.meta.url), "utf8");
-  assert.match(main, /initOrg/);
+  assert.doesNotMatch(main, /initOrg|renderOrgs/);
   assert.match(main, /initDocs/);
   assert.match(docsSrc, /docsPerPage/);
   assert.match(docsSrc, /paginate/);
@@ -191,7 +192,7 @@ test("organization dan dokumenter dipaginasi", () => {
 });
 
 test("setiap layar punya label aksesibel", () => {
-  for (const id of ["menu", "profile", "porto", "tech", "arcade", "org", "dokumenter"]) {
+  for (const id of ["menu", "profile", "porto", "tech", "arcade", "dokumenter"]) {
     const section = html.match(new RegExp(`<section id="screen-${id}"[^>]*>`));
     assert.ok(section, `section ${id}`);
     assert.match(section[0], /aria-labelledby="[^"]+"/);
@@ -199,7 +200,7 @@ test("setiap layar punya label aksesibel", () => {
 });
 
 test("tombol ikon punya aria-label", () => {
-  for (const id of ["posterPrev", "posterNext", "docsPrev", "docsNext", "lightboxPrev", "lightboxNext", "lightboxClose", "orgPrev", "orgNext"]) {
+  for (const id of ["posterPrev", "posterNext", "docsPrev", "docsNext", "lightboxPrev", "lightboxNext", "lightboxClose"]) {
     const tag = html.match(new RegExp(`<[^>]*id="${id}"[^>]*>`));
     assert.ok(tag, `tombol ${id}`);
     assert.match(tag[0], /aria-label="[^"]+"/);
@@ -250,8 +251,7 @@ test("data konten dipakai oleh modul tampilan", () => {
   assert.match(techSrc, /TECH_ITEMS/);
   assert.match(techSrc, /renderQuests/);
   assert.match(techSrc, /WEB_PROJECTS/);
-  assert.match(main, /renderOrgs/);
-  assert.match(main, /ORGS/);
+  assert.doesNotMatch(main, /renderOrgs|ORGS/);
 });
 
 test("css punya token motion", () => {
@@ -269,7 +269,7 @@ test("router memakai motion director dan nav lock", () => {
 
 test("menu tanpa nomor urut dan fokus terlihat", () => {
   assert.doesNotMatch(html, /class="menu-index"/);
-  assert.equal((html.match(/class="menu-label"/g) || []).length, 6);
+  assert.equal((html.match(/class="menu-label"/g) || []).length, 5);
   assert.match(css, /:focus-visible\s*\{[^}]*outline:\s*3px solid/);
 });
 
@@ -296,10 +296,9 @@ test("tech memakai staggered panel dan filter", () => {
   assert.match(css, /max-width:\s*640px\)[\s\S]*?repeat\(4,\s*minmax\(0,\s*1fr\)\)/);
 });
 
-test("org dan dokumenter memakai transisi halaman", () => {
+test("dokumenter memakai transisi halaman", () => {
   const docsSrc = readFileSync(new URL("../js/docs.js", import.meta.url), "utf8");
   assert.match(docsSrc, /function renderDocs[\s\S]*?staggerIn/);
-  assert.match(main, /stepOrg[\s\S]*?swapPanel/);
   assert.match(docsSrc, /stepPage[\s\S]*?swapPanel/);
 });
 
@@ -385,14 +384,13 @@ test("tech detail modal tersedia dan focus trap", () => {
   assert.match(main, /from "\.\/tech\.js"/);
 });
 
-test("menu punya kanvas logo dan preview", () => {
-  assert.match(html, /id="logoField"/);
+test("menu pakai preview kartu, tanpa teks kanvas berjalan", () => {
   assert.match(html, /id="menuPreview"/);
+  assert.doesNotMatch(html, /id="logoField"/);
+  assert.doesNotMatch(main, /initLogoField/);
   const logoSrc = readFileSync(new URL("../js/logo.js", import.meta.url), "utf8");
-  assert.match(logoSrc, /requestAnimationFrame/);
-  assert.match(logoSrc, /prefers-reduced-motion/);
-  assert.match(logoSrc, /visibilitychange/);
-  assert.match(main, /initLogoField/);
+  assert.match(logoSrc, /initMenuPreview/);
+  assert.doesNotMatch(logoSrc, /requestAnimationFrame/);
 });
 
 test("tour autoplay berhenti saat interaksi", () => {
@@ -441,6 +439,42 @@ test("arcade satu project per layar, dua foto berdampingan", () => {
   // Grid tidak memaksa tinggi konten melebihi track layar.
   assert.match(css, /#screen-arcade \.arcade-grid \{[^}]*min-height:\s*0/);
 });
+test("foto arcade tampil utuh sesuai rasio asli dan berjarak", () => {
+  const css = readFileSync(new URL("../css/style.css", import.meta.url), "utf8");
+  const shot = [...css.matchAll(/\.project-shot \{[\s\S]*?\n\}/g)].map((m) => m[0]);
+  const contain = shot.filter((b) => /object-fit:\s*contain/.test(b));
+  assert.ok(contain.length > 0, "foto memakai object-fit: contain (tidak dipotong)");
+  assert.ok(contain.some((b) => /aspect-ratio:\s*1366\s*\/\s*768/.test(b)), "wadah rasio foto asli");
+  assert.ok(!shot.some((b) => /object-fit:\s*cover/.test(b) && !/object-fit:\s*contain/.test(b)), "tidak ada cover");
+
+  // Jarak antar foto minimum 8px di setiap blok .project-shots.
+  const shots = [...css.matchAll(/\.project-shots \{[\s\S]*?\n\}/g)].map((m) => m[0]);
+  assert.ok(shots.length > 0, ".project-shots");
+  for (const block of shots) {
+    const gap = block.match(/\bgap:\s*([^;]+);/);
+    assert.ok(gap, `gap wajib ada: ${block.replace(/\s+/g, " ").slice(0, 80)}`);
+    const px = gap[1].match(/(\d+(?:\.\d+)?)px/g) || [];
+    assert.ok(px.length > 0, `gap harus px, bukan ${gap[1]}`);
+    const minPx = Math.min(...px.map((v) => parseFloat(v)));
+    assert.ok(minPx >= 8, `gap ${gap[1]} minimal 8px`);
+  }
+});
+
+test("porto: poster utuh plus panel info terpisah", () => {
+  const css = readFileSync(new URL("../css/style.css", import.meta.url), "utf8");
+  assert.match(html, /class="poster-info"/);
+  assert.match(html, /id="posterTitle"[^>]*class="poster-title"/);
+  assert.match(html, /id="posterCounter"/);
+  assert.match(html, /id="posterFull"/);
+  assert.doesNotMatch(html, /class="stage-caption"/, "caption dipindah ke panel info");
+  assert.match(css, /\.stage img \{[^}]*object-fit:\s*contain/, "poster tidak dipotong");
+  assert.match(css, /#screen-porto\.is-active \{[^}]*grid-template-rows:\s*auto minmax\(0, 1fr\) auto/, "tiga baris");
+  // Rail tidak lagi memotong thumbnail
+  const thumb = css.match(/\.rail-thumb img \{[\s\S]*?\n\}/);
+  assert.ok(thumb);
+  assert.match(thumb[0], /object-fit:\s*contain/);
+});
+
 
 test("keyboard global diam saat modal tech terbuka", () => {
   const handler = main.match(/function onGlobalKeydown\(event\) \{[\s\S]*?\n\}/);

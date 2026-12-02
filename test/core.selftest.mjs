@@ -55,7 +55,8 @@ test("formatCounter memberi padding", () => {
 
 test("screenFromHash menerima berbagai bentuk", () => {
   assert.equal(screenFromHash("#profile"), "profile");
-  assert.equal(screenFromHash("#/org"), "org");
+  assert.equal(screenFromHash("#/dokumenter"), "dokumenter");
+  assert.equal(screenFromHash("#/org"), "menu", "layar org sudah dihapus");
   assert.equal(screenFromHash("tech"), "tech");
   assert.equal(screenFromHash("#nope"), "menu");
   assert.equal(screenFromHash(""), "menu");
@@ -63,7 +64,7 @@ test("screenFromHash menerima berbagai bentuk", () => {
 
 test("hashForScreen selalu memakai prefix pagar", () => {
   assert.equal(hashForScreen("menu"), "#menu");
-  assert.equal(hashForScreen("org"), "#org");
+  assert.equal(hashForScreen("dokumenter"), "#dokumenter");
   assert.equal(hashForScreen("dokumenter"), "#dokumenter");
 });
 

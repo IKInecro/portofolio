@@ -4,7 +4,6 @@ export const SCREENS = [
   { id: "porto", label: "PORTO DESIGN" },
   { id: "tech", label: "TECH STACK" },
   { id: "arcade", label: "ARCADE PROYEK" },
-  { id: "org", label: "ORGANIZATION" },
   { id: "dokumenter", label: "DOKUMENTER" },
 ];
 
@@ -92,53 +91,6 @@ export const QUESTS = [
     tag: "WEB",
     stars: 1,
     accent: "#22C55E",
-    text: "#111111",
-  },
-];
-
-export const ORGS = [
-  {
-    id: "tik",
-    img: "assets/org/EKSIT.webp",
-    org: "EKSIT",
-    sub: "SMA PGRI Jasinga",
-    years: "2024 - 2025",
-    title: "Ketua Bidang TIK",
-    desc: "Memimpin inovasi teknologi sekolah, mengelola sistem digital dan mengoordinasikan kegiatan TIK.",
-    accent: "#0038FF",
-    text: "#FFFFFF",
-  },
-  {
-    id: "osis",
-    img: "assets/org/OSIS.webp",
-    org: "OSIS",
-    sub: "OSIS SMA PGRI Jasinga",
-    years: "2024 - 2025",
-    title: "Ketua Bidang Media & Teknologi",
-    desc: "Mengelola media sosial dan website OSIS, produksi konten digital, serta integrasi teknologi di setiap kegiatan.",
-    accent: "#FF4D8D",
-    text: "#111111",
-  },
-  {
-    id: "pramuka",
-    img: "assets/org/PRAMUKA1.webp",
-    org: "PRAMUKA",
-    sub: "SMA PGRI Jasinga",
-    years: "2024 - 2025",
-    title: "Sekretaris Ambalan",
-    desc: "Mengelola administrasi dan dokumentasi Pramuka, menyusun laporan kegiatan, menjaga komunikasi antar anggota.",
-    accent: "#FACC15",
-    text: "#111111",
-  },
-  {
-    id: "pengalaman",
-    img: "assets/org/PENGALAMAN_PRAMUKA.webp",
-    org: "PENGALAMAN",
-    sub: "5+ Years Journey",
-    years: "2019 - Sekarang",
-    title: "Aktivitas Kepramukaan",
-    desc: "Perkemahan, manajemen acara, dan leadership development. Ikut pelatihan serta kompetisi Pramuka tingkat daerah.",
-    accent: "#FF5500",
     text: "#111111",
   },
 ];

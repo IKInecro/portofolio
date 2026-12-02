@@ -1,7 +1,6 @@
 import {
   CRITICAL_ASSETS,
   DOCS,
-  ORGS,
   POSTERS,
   SCREENS,
 } from "./data.js";
@@ -25,7 +24,7 @@ import {
 import { initAudio, unlockAudio, playSfx } from "./audio.js";
 import { initProjects } from "./projects.js";
 import { initDocs } from "./docs.js";
-import { initLogoField, initMenuPreview } from "./logo.js";
+import { initMenuPreview } from "./logo.js";
 import { initTour } from "./tour.js";
 import { initTech, isTechDetailOpen, renderQuests, renderSkills } from "./tech.js";
 
@@ -592,44 +591,7 @@ export function initPosters() {
   registerEnter("porto", renderPoster);
 }
 
-/* ---------- Organization and dokumenter ---------- */
-
-let orgPage = 0;
-
-function renderOrg() {
-  const cards = [...document.querySelectorAll("#orgGrid .org-card")];
-  if (!cards.length) return;
-  const mobile = isMobileLayout();
-  if (!mobile) orgPage = 0;
-  cards.forEach((card, index) => {
-    card.classList.toggle("is-active", mobile ? index === orgPage : true);
-  });
-  staggerIn(document.getElementById("orgGrid"), ".org-card", 4);
-  setPageDots(mobile ? cards.length : 1, mobile ? orgPage : 0);
-  const counter = document.getElementById("orgCounter");
-  if (counter) counter.textContent = formatCounter(orgPage, cards.length);
-}
-
-export function initOrg() {
-  const grid = document.getElementById("orgGrid");
-  if (!grid) return;
-
-  function stepOrg(delta) {
-    if (!isMobileLayout()) return;
-    orgPage = wrapIndex(orgPage + delta, 4);
-    playSfx("page");
-    return swapPanel(grid, renderOrg, { x: delta * 22 });
-  }
-
-  registerArrows("org", {
-    prev() { stepOrg(-1); },
-    next() { stepOrg(1); },
-  });
-  registerEnter("org", renderOrg);
-
-  document.getElementById("orgPrev")?.addEventListener("click", () => stepOrg(-1));
-  document.getElementById("orgNext")?.addEventListener("click", () => stepOrg(1));
-}
+/* ---------- Dokumenter ---------- */
 
 /* ---------- Router ---------- */
 
@@ -929,64 +891,18 @@ export function initRouter() {
 
 /* ---------- Content rendered from data ---------- */
 
-function renderOrgs() {
-  const grid = document.getElementById("orgGrid");
-  if (!grid) return;
-  grid.replaceChildren(
-    ...ORGS.map((org, index) => {
-      const card = document.createElement("article");
-      card.className = "org-card neo-card";
-      card.dataset.index = String(index);
-      card.style.setProperty("--accent", org.accent);
-
-      const photo = document.createElement("div");
-      photo.className = "org-photo";
-      const image = document.createElement("img");
-      image.src = org.img;
-      image.alt = org.title;
-      image.loading = "lazy";
-      image.width = 640;
-      image.height = 360;
-      const badge = document.createElement("span");
-      badge.className = "org-badge";
-      badge.textContent = org.org;
-      const years = document.createElement("span");
-      years.className = "org-years";
-      years.textContent = org.years;
-      photo.append(image, badge, years);
-
-      const body = document.createElement("div");
-      body.className = "org-body";
-      const title = document.createElement("h3");
-      title.textContent = org.title;
-      const sub = document.createElement("p");
-      sub.className = "org-sub";
-      sub.textContent = org.sub;
-      const desc = document.createElement("p");
-      desc.textContent = org.desc;
-      body.append(title, sub, desc);
-
-      card.append(photo, body);
-      return card;
-    }),
-  );
-}
-
 function renderContent() {
   renderSkills();
   renderQuests();
-  renderOrgs();
 }
 
 initAudio();
 renderContent();
 initMenu();
 initMenuPreview();
-initLogoField();
 initProfile();
 initTech({ registerArrows, registerEnter });
 initPosters();
-initOrg();
 initDocs({ registerArrows, registerEnter, openLightbox });
 initProjects({ registerArrows, registerEnter });
 

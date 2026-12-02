@@ -99,8 +99,6 @@
         <div class="menu-bg-grid menu-bg-grid-2" aria-hidden="true"></div>
         <div class="menu-bg-stripe" aria-hidden="true"></div>
 
-        <canvas id="logoField" class="logo-field" aria-hidden="true"></canvas>
-
         <div class="menu-stage">
           <div class="menu-head">
             <h2 id="menuHeading" class="display-title brutal-headline">
@@ -126,10 +124,6 @@
             </button>
             <button type="button" class="menu-row neo-btn" data-screen="arcade">
               <span class="menu-label">ARCADE PROYEK</span>
-              <span class="menu-arrow" aria-hidden="true">→</span>
-            </button>
-            <button type="button" class="menu-row neo-btn" data-screen="org">
-              <span class="menu-label">ORGANIZATION</span>
               <span class="menu-arrow" aria-hidden="true">→</span>
             </button>
             <button type="button" class="menu-row neo-btn" data-screen="dokumenter">
@@ -243,18 +237,26 @@
 
         <div class="poster-layout">
           <button type="button" id="posterPrev" class="stage-arrow" aria-label="Poster sebelumnya">‹</button>
+
           <figure id="posterStage" class="stage" tabindex="0" role="button" aria-label="Lihat poster ukuran penuh">
             <img id="posterImage" src="assets/posters/1.webp" alt="Poster 1" width="640">
-            <figcaption class="stage-caption">
-              <span id="posterTitle">Poster 1</span>
-              <span id="posterCounter">01 / 16</span>
-            </figcaption>
           </figure>
-          <button type="button" id="posterNext" class="stage-arrow" aria-label="Poster berikutnya">›</button>
-        </div>
 
-        <div class="poster-foot">
-          <button type="button" id="posterFull" class="neo-btn neo-btn-accent">LIHAT FULL</button>
+          <button type="button" id="posterNext" class="stage-arrow" aria-label="Poster berikutnya">›</button>
+
+          <div class="poster-info">
+            <span class="poster-stamp" aria-hidden="true">PRINT</span>
+            <p class="poster-kicker">POSTER CETAK</p>
+            <h3 id="posterTitle" class="poster-title">Poster 1</h3>
+            <p class="poster-desc">Karya desain grafis. Klik poster atau tombol di bawah untuk melihat ukuran penuh.</p>
+
+            <div class="poster-meta">
+              <span id="posterCounter" class="poster-counter">01 / 16</span>
+              <span class="poster-total">KOLEKSI</span>
+            </div>
+
+            <button type="button" id="posterFull" class="neo-btn neo-btn-accent poster-full">LIHAT FULL →</button>
+          </div>
         </div>
 
         <div id="posterRail" class="poster-rail" aria-label="Daftar poster"></div>
@@ -314,24 +316,6 @@
         <div class="arcade-foot">
           <span id="arcadeCounter" class="counter">01 / 05</span>
           <span class="hint">← → PINDAH PROYEK</span>
-        </div>
-      </section>
-
-      <section id="screen-org" class="screen" aria-labelledby="orgHeading">
-        <div class="screen-head">
-          <p class="kicker">GUILD LOG</p>
-          <h2 id="orgHeading" class="display-title small">ORGANIZATION</h2>
-        </div>
-
-        <div class="org-stage">
-          <button type="button" id="orgPrev" class="stage-arrow org-nav-btn" aria-label="Organisasi sebelumnya">‹</button>
-          <div id="orgGrid" class="org-grid"></div>
-          <button type="button" id="orgNext" class="stage-arrow org-nav-btn" aria-label="Organisasi berikutnya">›</button>
-        </div>
-
-        <div class="org-foot">
-          <span id="orgCounter" class="counter">01 / 04</span>
-          <span class="hint">← → PINDAH KARTU</span>
         </div>
       </section>
 
