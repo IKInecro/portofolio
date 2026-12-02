@@ -3396,6 +3396,7 @@ body[data-screen="tech"] .page-dot.is-active {
 
   .menu-row:hover:not(.is-focused) {
     background: var(--white);
+    color: var(--ink);
     box-shadow: 6px 6px 0 var(--ink);
     transform: none;
   }
@@ -3712,18 +3713,19 @@ header.chrome,
   align-content: start;
 }
 
+/* Kartu menu: kotak penuh, sudut siku, tanpa aksen samping. */
 .menu-row {
   position: relative;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
   padding: 14px 18px;
   background: var(--white);
   border: 3px solid var(--ink);
-  border-left: 10px solid var(--accent-row, var(--ink));
-  border-radius: 16px;
-  box-shadow: var(--shadow-brutal-sm);
+  border-radius: 0;
+  box-shadow: 6px 6px 0 var(--ink);
+  overflow: hidden;
 }
 
 .menu-label {
@@ -3736,24 +3738,33 @@ header.chrome,
   line-height: 1;
 }
 
-.menu-row:hover {
-  transform: translate(2px, 2px);
-  box-shadow: 2px 2px 0 var(--ink);
+/* Sorot: kotak jingga + garis glitch kiri-kanan seperti semula. */
+.menu-row:hover,
+.menu-row:focus-visible,
+.menu-row.is-focused {
+  background: var(--orange);
+  color: var(--white);
+  transform: translate(-3px, -3px);
+  box-shadow: 9px 9px 0 var(--ink);
+}
+
+.menu-row:hover::before,
+.menu-row:focus-visible::before,
+.menu-row.is-focused::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 6px;
+  background: var(--ink);
+  pointer-events: none;
 }
 
 .menu-row:focus-visible {
-  transform: translate(2px, 2px);
-  box-shadow: 2px 2px 0 var(--ink);
   outline: 4px solid var(--blue);
   outline-offset: 3px;
 }
-
-.menu-row:nth-child(1) { --accent-row: var(--blue); }
-.menu-row:nth-child(2) { --accent-row: var(--green); }
-.menu-row:nth-child(3) { --accent-row: #06b6d4; }
-.menu-row:nth-child(4) { --accent-row: var(--orange); }
-.menu-row:nth-child(5) { --accent-row: var(--yellow); }
-.menu-row:nth-child(6) { --accent-row: var(--ink); }
 
 
 .menu-row.nav-tech {
@@ -3761,16 +3772,6 @@ header.chrome,
   color: #e6edf3;
   border-color: #30363d;
 }
-
-.menu-row.nav-tech::before {
-  background: #06b6d4;
-  color: #051318;
-}
-
-/* Preview: kartu info membulat, tidak miring */
-
-
-
 
 
 /* ---------- PROFILE ---------- */
@@ -4575,7 +4576,6 @@ header.chrome,
 
   .menu-row {
     padding: 8px 12px;
-    border-radius: 13px;
   }
 
 
@@ -4592,7 +4592,6 @@ header.chrome,
     padding: 5px 10px;
     gap: 8px;
     border-width: 2px;
-    border-radius: 10px;
     box-shadow: 4px 4px 0 var(--ink);
   }
 

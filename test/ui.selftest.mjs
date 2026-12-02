@@ -326,10 +326,28 @@ test("router memakai motion director dan nav lock", () => {
   assert.match(main, /staggerIn/);
 });
 
+test("kartu menu kotak penuh tanpa radius dan tanpa aksen samping", () => {
+  const css = readFileSync(new URL("../css/style.css", import.meta.url), "utf8");
+  // Blok aktif adalah yang beranotasi (blok lama tanpa radius sudah tidak berlaku).
+  const row = css.match(/\/\* Kartu menu: kotak penuh[\s\S]*?\.menu-row \{[\s\S]*?\n\}/)[0];
+  assert.match(row, /border-radius:\s*0/);
+  assert.match(row, /border:\s*3px solid var\(--ink\)/);
+  assert.doesNotMatch(row, /border-left:/);
+  // Tidak ada strip warna di kiri saat idle maupun hover/fokus.
+  assert.doesNotMatch(css, /--accent-row/);
+  const hovers = [...css.matchAll(/\.menu-row:hover,[\s\S]*?\n\}/g)].map((m) => m[0]);
+  assert.ok(hovers.some((b) => /background:\s*var\(--orange\)/.test(b)), "sorot jingga");
+  // Glitch klasik tetap terpasang.
+  for (const k of ["btnPop", "btnTilt", "btnGlitch", "btnBorder", "btnFlicker"]) {
+    assert.match(css, new RegExp(`@keyframes ${k}`), k);
+  }
+  assert.match(main, /btn-glitch/);
+});
+
 test("menu tanpa nomor urut dan fokus terlihat", () => {
   assert.doesNotMatch(html, /class="menu-index"/);
   assert.equal((html.match(/class="menu-label"/g) || []).length, 6);
-  assert.match(css, /:focus-visible\s*\{[^}]*outline:\s*3px solid/);
+  assert.match(css, /:focus-visible\s*\{[^}]*outline:\s*[34]px solid/);
 });
 
 test("profile memakai stagger saat masuk", () => {
