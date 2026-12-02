@@ -142,6 +142,64 @@ export const ORGS = [
   },
 ];
 
+export const WEB_PROJECTS = [
+  {
+    id: "marcoflow",
+    name: "MarcoFlow",
+    domain: "marcoflow.pages.dev",
+    url: "https://marcoflow.pages.dev",
+    tagline:
+      "Editor flowchart di browser: susun algoritma, jalankan debugger langkah-per-langkah, terjemahkan ke 27 bahasa.",
+    stack: ["React 19", "TypeScript", "Vite", "Zustand", "CodeMirror 6"],
+    shots: ["assets/projects/marcoflow-pages-dev-1.webp", "assets/projects/marcoflow-pages-dev-2.webp"],
+    accent: "#0038FF",
+  },
+  {
+    id: "bea",
+    name: "BEA Official",
+    domain: "beaofficial.pages.dev",
+    url: "https://beaofficial.pages.dev",
+    tagline:
+      "Akademi manajemen terintegrasi: profil, program, dan alur pendaftaran dalam satu halaman.",
+    stack: ["HTML", "JavaScript", "CSS", "Cloudflare Pages"],
+    shots: ["assets/projects/beaofficial-pages-dev-1.webp", "assets/projects/beaofficial-pages-dev-2.webp"],
+    accent: "#FACC15",
+  },
+  {
+    id: "beasiswa",
+    name: "Beasiswa MNCU",
+    domain: "beasiswa.mncu.ac.id",
+    url: "https://beasiswa.mncu.ac.id",
+    tagline:
+      "Landing pendaftaran MNCU Future Leader Scholarship 2027, beasiswa sarjana sampai 100 persen.",
+    stack: ["PHP", "Laravel Blade", "Vite"],
+    shots: ["assets/projects/beasiswa-mncu-ac-id-1.webp", "assets/projects/beasiswa-mncu-ac-id-2.webp"],
+    accent: "#FF4D8D",
+  },
+  {
+    id: "marcocake",
+    name: "Marco Cake",
+    domain: "marcocake.pages.dev",
+    url: "https://marcocake.pages.dev",
+    tagline:
+      "Situs booth MARCO CAKE di Lobby MNC University: menu, info booth, dan alur pesanan.",
+    stack: ["HTML", "CSS", "JavaScript"],
+    shots: ["assets/projects/marcocake-pages-dev-1.webp", "assets/projects/marcocake-pages-dev-2.webp"],
+    accent: "#FF5500",
+  },
+  {
+    id: "boothtag",
+    name: "Booth MNCU",
+    domain: "boothtag.pages.dev",
+    url: "https://boothtag.pages.dev",
+    tagline:
+      "Photobooth multi-foto dengan frame PNG transparan yang bisa dicetak langsung.",
+    stack: ["JavaScript", "CSS", "PHP", "Cloudflare Workers"],
+    shots: ["assets/projects/boothtag-pages-dev-1.webp", "assets/projects/boothtag-pages-dev-2.webp"],
+    accent: "#22C55E",
+  },
+];
+
 export const SOUNDS = {
   next: "assets/sound/tombol-keranjang.wav",
   back: "assets/sound/batal.wav",
@@ -149,6 +207,8 @@ export const SOUNDS = {
   open: "assets/sound/mau-ini.wav",
   start: "assets/sound/retrogame.wav",
   page: "assets/sound/ganti-halaman.wav",
+  ghostTouch1: "assets/sound/ghost-touch1.wav",
+  ghostTouch2: "assets/sound/ghost-touch2.wav",
 };
 
 export const CRITICAL_ASSETS = ["assets/profile.webp"];

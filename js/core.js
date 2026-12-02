@@ -56,3 +56,17 @@ export function progressPercent(done, total) {
 export function docsPerPage(width) {
   return width >= 1024 ? 10 : 6;
 }
+
+export function projectFromFile(fileName) {
+  return String(fileName || "")
+    .replace(/\.[a-z0-9]+$/i, "")
+    .replace(/\(\d+\)$/, "")
+    .replace(/-/g, ".")
+    .toLowerCase();
+}
+
+export function shotIndex(fileName) {
+  const match = String(fileName || "").match(/\((\d+)\)\.[a-z0-9]+$/i);
+  if (!match) return 0;
+  return Math.max(0, Number(match[1]) - 1);
+}

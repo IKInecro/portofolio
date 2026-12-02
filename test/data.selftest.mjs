@@ -12,6 +12,7 @@ import {
   SCREENS,
   SKILLS,
   SOUNDS,
+  WEB_PROJECTS,
 } from "../js/data.js";
 
 const root = new URL("..", import.meta.url).pathname;
@@ -46,6 +47,8 @@ test("poster memakai file sumber dan thumbnail yang ada", () => {
 test("setiap sfx punya file", () => {
   assert.deepEqual(Object.keys(SOUNDS).sort(), [
     "back",
+    "ghostTouch1",
+    "ghostTouch2",
     "next",
     "open",
     "page",
@@ -85,5 +88,28 @@ test("organisasi lengkap", () => {
   );
   for (const org of ORGS) {
     assert.ok(existsSync(join(root, org.img)), org.img);
+  }
+});
+
+test("lima project web lengkap dengan dua screenshot", () => {
+  assert.equal(WEB_PROJECTS.length, 5);
+  assert.deepEqual(
+    WEB_PROJECTS.map((p) => p.domain),
+    [
+      "marcoflow.pages.dev",
+      "beaofficial.pages.dev",
+      "beasiswa.mncu.ac.id",
+      "marcocake.pages.dev",
+      "boothtag.pages.dev",
+    ],
+  );
+  for (const project of WEB_PROJECTS) {
+    assert.equal(project.shots.length, 2, `${project.id} shot`);
+    for (const shot of project.shots) {
+      assert.ok(existsSync(join(root, shot)), shot);
+    }
+    assert.ok(project.url.startsWith("https://"), project.url);
+    assert.ok(project.stack.length > 0, `${project.id} stack`);
+    assert.ok(project.tagline.length > 0, `${project.id} tagline`);
   }
 });

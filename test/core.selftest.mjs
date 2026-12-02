@@ -10,7 +10,9 @@ import {
   pageCount,
   paginate,
   progressPercent,
+  projectFromFile,
   screenFromHash,
+  shotIndex,
   wrapIndex,
 } from "../js/core.js";
 
@@ -93,4 +95,16 @@ test("docsPerPage mengikuti breakpoint 1024", () => {
 test("halaman terakhir dokumenter berisi sisa foto", () => {
   const items = Array.from({ length: 158 }, (_, i) => i + 1);
   assert.equal(paginate(items, 15, 10).length, 8);
+});
+
+test("nama file project jadi domain", () => {
+  assert.equal(projectFromFile("marcoflow-pages-dev(1).png"), "marcoflow.pages.dev");
+  assert.equal(projectFromFile("beasiswa-mncu-ac-id(2).png"), "beasiswa.mncu.ac.id");
+  assert.equal(projectFromFile("marcocake-pages-dev(2).png"), "marcocake.pages.dev");
+});
+
+test("shotIndex membaca suffix (1) dan (2)", () => {
+  assert.equal(shotIndex("marcoflow-pages-dev(1).png"), 0);
+  assert.equal(shotIndex("marcoflow-pages-dev(2).png"), 1);
+  assert.equal(shotIndex("fallback.png"), 0);
 });

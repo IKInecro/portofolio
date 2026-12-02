@@ -29,6 +29,10 @@ THUMB_WIDTH = 340
 THUMB_QUALITY = 52
 POSTER_WIDTH = 640
 POSTER_QUALITY = 58
+PROJECT_SHOT_WIDTH = 960
+PROJECT_SHOT_QUALITY = 62
+PROJECT_SHOTS = ASSETS / "projects"
+PROJECT_SHOT_SOURCE = ASSETS / "web"
 
 SOUND_MAP = {
     "tombol keranjang.wav": "tombol-keranjang.wav",
@@ -71,6 +75,17 @@ def build_images() -> None:
     print(f"images: {len(docs)} thumbs, {len(posters)} posters")
 
 
+def build_project_shots() -> None:
+    shots = sorted(PROJECT_SHOT_SOURCE.glob("*.png"))
+    if len(shots) != 10:
+        sys.exit(f"expected 10 project screenshots, found {len(shots)}")
+    for src in shots:
+        # "marcoflow-pages-dev(1).png" -> "marcoflow-pages-dev-1.webp"
+        name = src.stem.replace("(", "-").replace(")", "") + ".webp"
+        resize_webp(src, PROJECT_SHOTS / name, PROJECT_SHOT_WIDTH, PROJECT_SHOT_QUALITY)
+    print(f"project shots: {len(shots)} files")
+
+
 def build_sounds() -> None:
     import audioop
 
@@ -100,6 +115,7 @@ def build_sounds() -> None:
 
 def main() -> None:
     build_images()
+    build_project_shots()
     build_sounds()
 
 
