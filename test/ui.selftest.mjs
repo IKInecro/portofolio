@@ -382,3 +382,13 @@ test("tech detail modal tersedia dan focus trap", () => {
   assert.match(modal[0], /aria-modal="true"/);
   assert.match(main, /from "\.\/tech\.js"/);
 });
+
+test("menu punya kanvas logo dan preview", () => {
+  assert.match(html, /id="logoField"/);
+  assert.match(html, /id="menuPreview"/);
+  const logoSrc = readFileSync(new URL("../js/logo.js", import.meta.url), "utf8");
+  assert.match(logoSrc, /requestAnimationFrame/);
+  assert.match(logoSrc, /prefers-reduced-motion/);
+  assert.match(logoSrc, /visibilitychange/);
+  assert.match(main, /initLogoField/);
+});

@@ -24,6 +24,7 @@ import {
 import { initAudio, unlockAudio, playSfx } from "./audio.js";
 import { initProjects } from "./projects.js";
 import { initDocs } from "./docs.js";
+import { initLogoField, initMenuPreview } from "./logo.js";
 import { initTech, isTechDetailOpen, renderQuests, renderSkills } from "./tech.js";
 
 const PRELOAD_CONCURRENCY = 6;
@@ -952,6 +953,8 @@ function renderContent() {
 initAudio();
 renderContent();
 initMenu();
+initMenuPreview();
+initLogoField();
 initProfile();
 initTech({ registerArrows, registerEnter });
 initPosters();
