@@ -28,6 +28,17 @@ const expectedSounds = [
 
 check("folder assets/thumbs ada", existsSync(thumbsDir));
 check("folder assets/posters ada", existsSync(postersDir));
+
+const fontsDir = join(root, "assets/fonts");
+for (const f of [
+  "vcr-osd-mono-latin.woff2",
+  "space-grotesk-latin.woff2",
+  "jetbrains-mono-latin.woff2",
+  "pixelify-sans-latin.woff2",
+  "press-start-2p-latin.woff2",
+]) {
+  check(`font ${f} tersedia`, existsSync(join(fontsDir, f)));
+}
 check("folder assets/sound ada", existsSync(soundDir));
 
 if (existsSync(thumbsDir)) {
