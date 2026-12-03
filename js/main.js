@@ -172,15 +172,53 @@ function initMenu() {
   if (!list) return;
 
   const rows = Array.from(list.querySelectorAll(".menu-row"));
+  const windowEl = document.getElementById("menuSlotWindow");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  // Jendela slot: item tepat di slot memakai tinggi baris, sisanya bertumpuk
+  // di belakang (scaley + opacity, digerbangi jarak). Murni transform, jadi
+  // daftar tidak pernah membuat overflow/scroll halaman.
+  const GAP = 12;
+  const ROW_H = () => Math.round(rows[0]?.getBoundingClientRect().height || 60);
+  const STEP = () => ROW_H() + GAP;
+  const MAX_VISIBLE = 1.6; // item ke-2 mulai pudar total
 
-  function highlightRow(idx) {
-    menuFocusIndex = (idx + rows.length) % rows.length;
-    rows.forEach((r, i) => {
-      r.classList.toggle("is-focused", i === menuFocusIndex);
+  function layout() {
+    const step = STEP();
+    const h = ROW_H();
+    rows.forEach((row, i) => {
+      const off = i - menuFocusIndex;
+      const dist = Math.abs(off);
+      const clampDist = Math.min(dist, MAX_VISIBLE);
+      const scale = 1 - clampDist * 0.22;
+      const y = off * step * 0.86;
+      row.style.setProperty("--slot-y", `${y}px`);
+      row.style.setProperty("--slot-scale", String(scale));
+      row.style.setProperty("--slot-opacity", String(Math.max(0.12, 1 - clampDist * 0.55)));
+      row.style.setProperty("--slot-blur", `${Math.min(dist, 2) * 0.7}px`);
+      row.dataset.slot = dist === 0 ? "center" : dist === 1 ? "near" : "back";
+      row.style.zIndex = String(100 - Math.min(Math.round(dist * 10), 90));
+      row.classList.toggle("is-focused", i === menuFocusIndex);
       if (i === menuFocusIndex) {
-        r.focus({ preventScroll: true });
+        row.setAttribute("aria-current", "true");
+      } else {
+        row.removeAttribute("aria-current");
       }
     });
+    if (windowEl) {
+      windowEl.style.height = `${h * 1.55}px`;
+      windowEl.style.setProperty("--row-h", `${h}px`);
+    }
+    list.dataset.centered = String(menuFocusIndex);
+  }
+
+  function highlightRow(idx) {
+    const next = (idx + rows.length) % rows.length;
+    if (next === menuFocusIndex && list.dataset.ready === "1") return false;
+    menuFocusIndex = next;
+    list.dataset.ready = "1";
+    layout();
+    rows[menuFocusIndex]?.focus({ preventScroll: true });
+    return true;
   }
 
   list.addEventListener("click", (event) => {
@@ -190,18 +228,59 @@ function initMenu() {
     go(button.dataset.screen);
   });
 
+  // Roda mouse / trackpad: satu langkah slot per "notch", dinamis dengan
+  // akumulasi deltaTracker agar tidak lompat dua-tiga item.
+  let wheelAcc = 0;
+  let wheelLock = 0;
+  list.addEventListener(
+    "wheel",
+    (event) => {
+      if (document.body.dataset.screen !== "menu") return;
+      event.preventDefault();
+      const now = performance.now();
+      if (now < wheelLock) return;
+      wheelAcc += event.deltaY;
+      if (Math.abs(wheelAcc) < 18) return;
+      const dir = wheelAcc > 0 ? 1 : -1;
+      wheelAcc = 0;
+      wheelLock = now + 90;
+      if (highlightRow(menuFocusIndex + dir)) playSfx("page");
+    },
+    { passive: false },
+  );
+
+  // Swipe vertikal pada daftar (HP). Horizontal tetap milik router.
+  let startY = null;
+  let startX = null;
+  list.addEventListener("pointerdown", (event) => {
+    if (event.pointerType === "mouse") return;
+    startY = event.clientY;
+    startX = event.clientX;
+  });
+  list.addEventListener(
+    "pointerup",
+    (event) => {
+      if (startY === null) return;
+      const dy = event.clientY - startY;
+      const dx = event.clientX - startX;
+      startY = null;
+      if (Math.abs(dy) < 36 || Math.abs(dy) <= Math.abs(dx)) return;
+      const dir = dy < 0 ? 1 : -1;
+      if (highlightRow(menuFocusIndex + dir)) playSfx("page");
+    },
+    { passive: true },
+  );
+
   // Tautan cepat profil + panel organisasi.
   document.getElementById("screen-profile")?.addEventListener("click", handleJump);
   document.getElementById("screen-org")?.addEventListener("click", handleJump);
 
   registerArrows("menu", {
     prev() {
-      highlightRow(menuFocusIndex - 1);
-      playSfx("page");
+      if (highlightRow(menuFocusIndex - 1)) playSfx("page");
     },
     next() {
-      highlightRow(menuFocusIndex + 1);
-      playSfx("page");
+      if (highlightRow(menuFocusIndex + 1)) playSfx("page");
     },
   });
 
@@ -209,7 +288,17 @@ function initMenu() {
     setPageDots(0, -1);
     highlightRow(0);
     staggerIn(list, ".menu-row", 5);
+    layout();
   });
+
+  // Tombol resize: hitung ulang tinggi baris.
+  window.addEventListener("resize", () => {
+    if (document.body.dataset.screen === "menu") layout();
+  });
+  if (document.fonts?.ready) document.fonts.ready.then(() => layout());
+
+  layout();
+
 
   // Glitch headline interactivity (hover & loop) dari portofolio lama
   const glitchEl = document.getElementById("glitchHeadline");
@@ -276,10 +365,28 @@ function renderProfile() {
   staggerIn(document.querySelector(".profile-card-socials"), ".social-icon-btn", 4);
 }
 
+// Grafik kontribusi ala GitHub: 18 minggu x 7 hari, pola tetap (bukan acak)
+// supaya tidak berubah tiap muat dan tidak mengganggu reduced-motion.
+function renderContributionGraph() {
+  const cells = document.querySelector(".gh-cells");
+  if (!cells || cells.childElementCount) return;
+  const WEEKS = 18;
+  const LEVELS = [0, 0, 1, 0, 2, 1, 0, 0, 3, 1, 2, 0, 4, 2, 1, 0, 3, 2, 1, 0];
+  const frag = document.createDocumentFragment();
+  for (let d = 0; d < WEEKS * 7; d++) {
+    const cell = document.createElement("i");
+    // Gabungkan posisi dengan indeks hari agar tiap kolom punya ritme sendiri.
+    cell.dataset.l = String(LEVELS[(d * 5 + Math.floor(d / 7) * 3) % LEVELS.length]);
+    frag.append(cell);
+  }
+  cells.append(frag);
+}
+
 export function initProfile() {
   const profileScreen = document.getElementById("screen-profile");
   if (!profileScreen) return;
 
+  renderContributionGraph();
   registerArrows("profile", {
     prev() {},
     next() {},

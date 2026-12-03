@@ -7,6 +7,7 @@
   <meta name="description" content="Portofolio IKI MARCO, siswa SMA PGRI Jasinga yang bergerak di IoT, desain, dan kepemimpinan.">
   <meta name="theme-color" content="#FAFAFA">
 
+  <link rel="preload" href="assets/fonts/oswald-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/vcr-osd-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
@@ -94,9 +95,6 @@
 
       <section id="screen-menu" class="screen is-active" aria-labelledby="menuHeading">
         <!-- Grid background ala porto lama + marco-cake -->
-        <div class="menu-bg-grid" aria-hidden="true"></div>
-        <div class="menu-bg-grid menu-bg-grid-2" aria-hidden="true"></div>
-        <div class="menu-bg-stripe" aria-hidden="true"></div>
 
         <div class="menu-stage">
           <div class="menu-head">
@@ -108,25 +106,38 @@
             </h2>
           </div>
 
-          <div id="menuList" class="menu-list">
+          <div class="menu-list-wrap">
+            <div id="menuSlotWindow" class="menu-slot-window" aria-hidden="true">
+              <span class="slot-tick slot-tick-l"></span>
+              <span class="slot-tick slot-tick-r"></span>
+              <span class="slot-caption">PILIH</span>
+            </div>
+            <div id="menuList" class="menu-list">
             <button type="button" class="menu-row neo-btn" data-screen="profile">
+              <span class="menu-no" aria-hidden="true">01</span>
               <span class="menu-label">PROFILE</span>
             </button>
             <button type="button" class="menu-row neo-btn" data-screen="porto">
+              <span class="menu-no" aria-hidden="true">02</span>
               <span class="menu-label">PORTO DESIGN</span>
             </button>
             <button type="button" class="menu-row neo-btn nav-tech cyber-grid" data-screen="tech">
+              <span class="menu-no" aria-hidden="true">03</span>
               <span class="menu-label">TECH STACK</span>
             </button>
             <button type="button" class="menu-row neo-btn" data-screen="arcade">
+              <span class="menu-no" aria-hidden="true">04</span>
               <span class="menu-label">ARCADE PROYEK</span>
             </button>
             <button type="button" class="menu-row neo-btn" data-screen="org">
+              <span class="menu-no" aria-hidden="true">05</span>
               <span class="menu-label">ORGANIZATION</span>
             </button>
             <button type="button" class="menu-row neo-btn" data-screen="dokumenter">
+              <span class="menu-no" aria-hidden="true">06</span>
               <span class="menu-label">DOKUMENTER</span>
             </button>
+            </div>
           </div>
         </div>
 
@@ -134,13 +145,15 @@
 
       <section id="screen-profile" class="screen" aria-labelledby="profileHeading">
         <!-- Grid background & shapes ala porto lama -->
-        <div class="menu-bg-grid" aria-hidden="true"></div>
-        <div class="menu-bg-grid menu-bg-grid-2" aria-hidden="true"></div>
 
         <div class="profile-stage">
           <div class="profile-page" data-page="0">
             <!-- Left: Profile card dengan tilt, glare, halftone & badges -->
             <div class="neo-card p-4 tilt-parallax head-fade" id="profileCard">
+              <div class="gh-cover" aria-hidden="true">
+                <span class="gh-cover-scan"></span>
+              </div>
+
               <div class="profile-photo-wrap">
                 <div class="halftone-frame" aria-hidden="true"></div>
                 <div class="profile-img-box">
@@ -155,8 +168,34 @@
                 </div>
               </div>
 
-              <h3 class="profile-name-card">IKI MARCO</h3>
-              <p class="profile-tagline">Innovation • Technology • Leadership</p>
+              <div class="gh-line">
+                <h3 class="profile-name-card">IKI MARCO</h3>
+                <span class="gh-handle">@IKInecro</span>
+              </div>
+              <p class="profile-tagline"><span class="gh-live" aria-hidden="true"></span>Innovation • Technology • Leadership</p>
+
+              <ul class="gh-stats" aria-label="Statistik GitHub">
+                <li><strong>13</strong><span>repos</span></li>
+                <li><strong>2</strong><span>stars</span></li>
+                <li><strong>2024</strong><span>since</span></li>
+              </ul>
+
+              <div class="gh-bars" aria-label="Bahasa yang dipakai">
+                <span class="gh-bar gh-bar-js" style="--w:46%"></span>
+                <span class="gh-bar gh-bar-php" style="--w:24%"></span>
+                <span class="gh-bar gh-bar-css" style="--w:17%"></span>
+                <span class="gh-bar gh-bar-other" style="--w:13%"></span>
+              </div>
+              <p class="gh-bars-legend">
+                <span><i class="gh-dot gh-bar-js"></i>JavaScript</span>
+                <span><i class="gh-dot gh-bar-php"></i>PHP</span>
+                <span><i class="gh-dot gh-bar-css"></i>CSS</span>
+              </p>
+
+              <div class="gh-graph" aria-label="Aktivitas 6 bulan terakhir" role="img">
+                <div class="gh-graph-head"><span>AKTIVITAS</span><span>6 BULAN</span></div>
+                <div class="gh-cells" aria-hidden="true"></div>
+              </div>
 
               <!-- Social icons with SVG -->
               <div class="profile-card-socials">

@@ -18,6 +18,7 @@
   --font-mono: "JetBrains Mono", ui-monospace, "Courier New", monospace;
   --font-pixel: "Pixelify Sans", var(--font-mono);
   --font-arcade: "Press Start 2P", var(--font-display);
+  --font-title: "Oswald", "Arial Narrow", system-ui, sans-serif;
 
   --t-fast: 120ms;
   --t-base: 220ms;
@@ -825,33 +826,6 @@ body[data-screen="tech"] .page-dot.is-active {
 /* ---------- Menu ---------- */
 
 /* Grid background ala porto lama + marco-cake */
-.menu-bg-grid {
-  position: absolute;
-  inset: 0;
-  opacity: 0.03;
-  pointer-events: none;
-  background-image: linear-gradient(#111 1px, transparent 1px), linear-gradient(90deg, #111 1px, transparent 1px);
-  background-size: 20px 20px;
-}
-
-.menu-bg-grid-2 {
-  opacity: 0.025;
-  background-image: linear-gradient(#FF4D8D 1px, transparent 1px), linear-gradient(90deg, #0038FF 1px, transparent 1px);
-  background-size: 80px 80px;
-}
-
-.menu-bg-stripe {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 384px;
-  height: 384px;
-  opacity: 0.02;
-  pointer-events: none;
-  background: repeating-linear-gradient(45deg, #111 0, #111 1px, transparent 0, transparent 50%);
-  background-size: 10px 10px;
-}
-
 /* Glitch teks IKI MARCO — sama persis porto lama */
 .brutal-headline {
   overflow: visible !important;
@@ -6550,6 +6524,15 @@ header.chrome,
 
 /* ---------- 1. Tipografi: 4 peran, self-hosted ---------- */
 
+/* Oswald: font judul asli sebelum ronde 7, self-host (variable 200-700). */
+@font-face {
+  font-family: "Oswald";
+  font-weight: 200 700;
+  font-style: normal;
+  font-display: swap;
+  src: url("../assets/fonts/oswald-latin.woff2") format("woff2");
+}
+
 @font-face {
   font-family: "VCR OSD Mono";
   font-weight: 400;
@@ -6730,10 +6713,20 @@ header.chrome,
   inset: 0;
   pointer-events: none;
   z-index: 0;
+  /* Satu sumber grid: garis 1px tiap 32px, posisi dari pojok tetap.
+     Tidak ada grid kedua (menu-bg-grid sudah dibuang) sehingga tidak moire. */
   background-image:
-    linear-gradient(rgba(17, 17, 17, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(17, 17, 17, 0.05) 1px, transparent 1px);
-  background-size: 24px 24px;
+    linear-gradient(rgba(17, 17, 17, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(17, 17, 17, 0.06) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-position: 0 0;
+  background-repeat: repeat;
+}
+
+@media (forced-colors: active), print {
+  .deck::after {
+    display: none;
+  }
 }
 
 /* ---------- 4. Menu: tombol cap-hati monospace, glitch tetap ---------- */
@@ -6753,11 +6746,15 @@ header.chrome,
   line-height: 1 !important;
 }
 
-/* Judul layar lain juga ikut VCR. */
-.display-title {
-  font-family: var(--font-display);
-  font-weight: 400;
-  letter-spacing: 0.01em;
+/* Judul besar balik ke Oswald (bukan VCR) — kompak & tegas. */
+.display-title,
+#menuHeading.brutal-headline,
+#menuHeading,
+.profile-headline .glitch-text,
+.profile-headline .glitch-outline {
+  font-family: var(--font-title) !important;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 /* ---------- 5. Tombol: isi kapital, tegang ---------- */
@@ -7175,3 +7172,1448 @@ header.chrome,
 }
 
 /* Reduced-motion tetap menghormati preferensi (tidak diubah). */
+
+/* =====================================================================
+   ===== RONDE 8 — MENU SELECTOR SLOT =====
+   Daftar 6 tombol; 3 terlihat di jendela slot, sisanya bertumpuk di
+   belakang (scale + opacity + blur). Posisi diatur JS via --slot-y.
+   ===================================================================== */
+
+.menu-list-wrap {
+  position: relative;
+  grid-area: list;
+  width: 100%;
+  max-width: 620px;
+  pointer-events: auto;
+  isolation: isolate;
+}
+
+#screen-menu .menu-stage {
+  align-content: center !important;
+  gap: clamp(8px, 1.6vh, 16px) !important;
+}
+
+/* Jendela: hanya area tengah yang menangkap pointer; sisa daftar ikut. */
+.menu-slot-window {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: var(--slot-window-h, 120px);
+  border: 2px dashed rgba(17, 17, 17, 0.35);
+  background:
+    linear-gradient(rgba(250, 204, 21, 0.16), rgba(250, 204, 21, 0.16));
+  pointer-events: none;
+  z-index: 0;
+  transform: translateY(-50%);
+}
+
+.menu-slot-window::before,
+.menu-slot-window::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--ink);
+  opacity: 0.5;
+}
+
+.menu-slot-window::before { top: 0; }
+.menu-slot-window::after { bottom: 0; }
+
+.slot-tick {
+  position: absolute;
+  top: 50%;
+  width: 0;
+  height: 0;
+  border-top: 9px solid transparent;
+  border-bottom: 9px solid transparent;
+  transform: translateY(-50%);
+}
+
+.slot-tick-l {
+  left: -2px;
+  border-left: 12px solid var(--orange);
+}
+
+.slot-tick-r {
+  right: -2px;
+  border-right: 12px solid var(--orange);
+}
+
+.slot-caption {
+  position: absolute;
+  right: 6px;
+  top: 2px;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  color: var(--muted);
+}
+
+/* Daftar: semua baris ditumpuk di titik tengah jendela. */
+#screen-menu #menuList,
+#screen-menu .menu-list {
+  position: relative;
+  display: block !important;
+  height: calc(var(--row-h, 60px) * 1.55);
+  max-width: none;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 18px;
+  z-index: 2;
+  overflow: visible;
+  touch-action: pan-y pinch-zoom;
+}
+
+#screen-menu .menu-row {
+  position: absolute !important;
+  left: 18px !important;
+  right: 18px !important;
+  top: 50% !important;
+  min-height: 0 !important;
+  width: auto !important;
+  transform:
+    translateY(calc(-50% + var(--slot-y, 0px)))
+    scale(var(--slot-scale, 1)) !important;
+  transform-origin: center center;
+  opacity: var(--slot-opacity, 1);
+  filter: blur(var(--slot-blur, 0px));
+  transition:
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 260ms ease,
+    filter 260ms ease,
+    box-shadow 140ms ease,
+    background-color 140ms ease;
+  will-change: transform, opacity;
+}
+
+#screen-menu .menu-row {
+  --slot-window-h: clamp(170px, 30vh, 280px);
+}
+
+#screen-menu .menu-row .menu-label {
+  min-height: clamp(42px, 7.6vh, 62px);
+}
+
+/* Item di tengah: tebal, oranye, glitch tetap jalan. */
+#screen-menu .menu-row[data-slot="center"] {
+  box-shadow: 9px 9px 0 var(--ink) !important;
+  background: var(--orange) !important;
+  color: var(--white) !important;
+  border-color: var(--ink) !important;
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+  filter: none;
+}
+
+#screen-menu .menu-row[data-slot="center"] .menu-label::after {
+  opacity: 1;
+  transform: translateX(6px);
+}
+
+#screen-menu .menu-row[data-slot="near"] {
+  background: var(--white) !important;
+  color: var(--ink) !important;
+}
+
+#screen-menu .menu-row[data-slot="back"] {
+  background: var(--white) !important;
+  color: var(--ink) !important;
+  pointer-events: none;
+}
+
+/* Hover hanya pada item yang terlihat agar tidak ada sorotan samar. */
+#screen-menu .menu-row[data-slot="near"]:hover,
+#screen-menu .menu-row[data-slot="near"]:focus-visible {
+  background: var(--yellow) !important;
+  border-color: var(--ink) !important;
+}
+
+/* Item belakang tidak boleh melebihi tinggi jendela layar. */
+#screen-menu .menu-list-wrap {
+  max-height: 100%;
+  overflow: hidden;
+}
+
+/* Reduced-motion: tanpa transisi/blur; posisi tetap di slot. */
+@media (prefers-reduced-motion: reduce) {
+  #screen-menu .menu-row {
+    transition: none !important;
+    filter: none !important;
+  }
+}
+
+/* HP pendek: rapatkan jarak slot. */
+@media (max-width: 1023px) {
+  .menu-slot-window {
+    left: 0;
+    right: 0;
+  }
+
+  #screen-menu .menu-row .menu-label {
+    min-height: clamp(42px, 7.6vh, 56px);
+  }
+}
+
+/* Landscape HP: judul | daftar — jendela slot di kolom kanan. */
+@media (max-width: 1023px) and (max-height: 500px) and (orientation: landscape) {
+  .menu-list-wrap {
+    align-self: center;
+    max-width: none;
+  }
+
+  #screen-menu #menuList,
+  #screen-menu .menu-list {
+    height: calc(var(--row-h, 40px) * 1.4);
+  }
+}
+
+/* =====================================================================
+   ===== RONDE 8 — KARTU PROFILE GAYA GITHUB =====
+   Kartu identitas + stats + strip bahasa + grafik kontribusi. Glitch
+   judul, foto berwarna, dan sosial tetap. Palet tetap.
+   ===================================================================== */
+
+#profileCard {
+  padding: 0 !important;
+  background: var(--white) !important;
+  border: 2px solid var(--ink) !important;
+  box-shadow: 5px 5px 0 var(--ink) !important;
+  border-radius: 0 !important;
+  overflow: hidden !important;
+  perspective: none !important;
+  transform-style: flat !important;
+}
+
+#profileCard:hover {
+  box-shadow: 9px 9px 0 var(--ink) !important;
+}
+
+#profileCard::after {
+  display: none !important;
+}
+
+/* Cover: garis diagonal bergerak pelan, seperti header profil GitHub. */
+.gh-cover {
+  position: relative;
+  height: clamp(58px, 9vh, 84px);
+  background:
+    repeating-linear-gradient(
+      135deg,
+      var(--ink) 0 2px,
+      transparent 2px 12px
+    ),
+    linear-gradient(120deg, var(--blue) 0%, var(--pink) 55%, var(--orange) 100%);
+  background-blend-mode: multiply;
+  overflow: hidden;
+  border-bottom: 2px solid var(--ink);
+}
+
+.gh-cover::before,
+.gh-cover::after {
+  content: "";
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  border: 2px solid var(--paper);
+  background: rgba(250, 250, 250, 0.18);
+  transform: rotate(12deg);
+}
+
+.gh-cover::before {
+  right: 16px;
+  top: 10px;
+}
+
+.gh-cover::after {
+  right: 58px;
+  top: 24px;
+  width: 20px;
+  height: 20px;
+  transform: rotate(-8deg);
+}
+
+.gh-cover-scan {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(250, 250, 250, 0.35), transparent);
+  transform: translateX(-100%);
+  animation: ghScan 4.5s linear infinite;
+  mix-blend-mode: overlay;
+}
+
+@keyframes ghScan {
+  to { transform: translateX(100%); }
+}
+
+/* Foto: menimpa cover, sejajar kiri, bingkai tebal. */
+.profile-photo-wrap {
+  position: relative !important;
+  margin: -34px 14px 10px !important;
+  width: auto !important;
+  z-index: 3;
+}
+
+.profile-photo-wrap .halftone-frame {
+  inset: -8px -8px 0 -6px !important;
+  opacity: 0.18 !important;
+  background-image: radial-gradient(var(--ink) 1px, transparent 1.3px) !important;
+  background-size: 5px 5px !important;
+}
+
+.profile-img-box {
+  width: clamp(92px, 9vw, 118px) !important;
+  aspect-ratio: 1 / 1 !important;
+  border: 3px solid var(--ink) !important;
+  box-shadow: 4px 4px 0 var(--ink) !important;
+  background: var(--paper) !important;
+  position: relative;
+  z-index: 2;
+}
+
+.profile-img-box img {
+  filter: contrast(1.04) saturate(1.08) !important;
+}
+
+.profile-img-box:hover img {
+  filter: contrast(1.04) saturate(1.15) !important;
+  transform: scale(1.03) !important;
+}
+
+.badge-tag-top,
+.badge-tag-bot {
+  font-size: 8.5px !important;
+  padding: 2px 6px !important;
+  border-width: 2px !important;
+  box-shadow: 2px 2px 0 var(--ink) !important;
+}
+
+/* Nama + handle di sisi foto. */
+.gh-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 0 14px;
+  margin-bottom: 2px;
+}
+
+.profile-name-card {
+  margin: 0 !important;
+  font-family: var(--font-mono) !important;
+  font-size: clamp(17px, 1.6vw, 20px) !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.gh-handle {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.profile-tagline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 14px 10px !important;
+  padding-bottom: 10px;
+  border-bottom: 2px dashed rgba(17, 17, 17, 0.2);
+  font-size: 10px !important;
+  line-height: 1.4;
+}
+
+.gh-live {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 auto;
+  background: var(--green);
+  border: 1px solid var(--ink);
+  animation: ghLive 1.6s steps(2, end) infinite;
+}
+
+@keyframes ghLive {
+  50% { opacity: 0.35; }
+}
+
+/* Stats + garis bahasa */
+.gh-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  margin: 0 14px 10px;
+  padding: 0;
+  list-style: none;
+  border: 2px solid var(--ink);
+}
+
+.gh-stats li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 5px 2px;
+  border-right: 2px solid var(--ink);
+}
+
+.gh-stats li:last-child {
+  border-right: 0;
+}
+
+.gh-stats strong {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1;
+}
+
+.gh-stats span {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.gh-bars {
+  display: flex;
+  height: 7px;
+  gap: 2px;
+  margin: 0 14px 6px;
+}
+
+.gh-bar {
+  width: var(--w);
+  height: 100%;
+  background: var(--ink);
+  transition: width 300ms ease;
+}
+
+.gh-bar-js { background: var(--yellow); --bar: var(--yellow); }
+.gh-bar-php { background: var(--pink); }
+.gh-bar-css { background: var(--blue); }
+.gh-bar-other { background: var(--orange); }
+
+.gh-bars-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 0 14px 10px;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.gh-bars-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.gh-dot {
+  width: 7px;
+  height: 7px;
+  display: inline-block;
+}
+
+/* Grafik kontribusi: 18 kolom x 7 baris, diisi JS secara deterministik. */
+.gh-graph {
+  margin: 0 14px 10px;
+  padding: 7px 8px 6px;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+}
+
+.gh-graph-head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 5px;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
+.gh-cells {
+  display: grid;
+  grid-template-columns: repeat(18, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 2px;
+  aspect-ratio: 18 / 7;
+}
+
+.gh-cells i {
+  display: block;
+  background: rgba(17, 17, 17, 0.08);
+  border: 1px solid rgba(17, 17, 17, 0.06);
+}
+
+.gh-cells i[data-l="1"] { background: rgba(34, 197, 94, 0.35); border-color: rgba(34, 197, 94, 0.45); }
+.gh-cells i[data-l="2"] { background: rgba(34, 197, 94, 0.6); border-color: rgba(34, 197, 94, 0.7); }
+.gh-cells i[data-l="3"] { background: var(--green); border-color: var(--ink); }
+.gh-cells i[data-l="4"] { background: var(--orange); border-color: var(--ink); }
+
+.profile-card-socials {
+  padding: 0 14px 14px;
+  margin-top: auto;
+}
+
+.social-icon-btn {
+  width: 32px !important;
+  height: 32px !important;
+  border-width: 2px !important;
+  box-shadow: 3px 3px 0 var(--ink) !important;
+}
+
+.social-icon-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* Mode gerak dikurangi: matikan scan & kedip. */
+@media (prefers-reduced-motion: reduce) {
+  .gh-cover-scan,
+  .gh-live {
+    animation: none !important;
+  }
+}
+
+/* =====================================================================
+   ===== RONDE 8 — PROFIL: KONTEN DIRAPIKAN =====
+   Fakta, trait, tautan cepat dibuat lebih kecil agar kartu identitas di
+   atas tidak memaksa tinggi kolom. Kartu profil = kartu identitas, bukan
+   satu-satunya isi.
+   ===================================================================== */
+
+.profile-stage {
+  grid-template-columns: clamp(268px, 26vw, 320px) minmax(0, 1fr) !important;
+  align-items: start !important;
+  align-content: center !important;
+  gap: clamp(18px, 2.6vw, 34px) !important;
+}
+
+.profile-facts {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+}
+
+.profile-fact {
+  padding: 5px 8px !important;
+  box-shadow: 3px 3px 0 var(--ink) !important;
+  border-width: 2px !important;
+}
+
+.fact-label {
+  font-size: 8.5px !important;
+  letter-spacing: 0.1em !important;
+}
+
+.fact-value {
+  font-size: clamp(10px, 1.35vh, 12.5px) !important;
+}
+
+.profile-traits {
+  gap: 6px !important;
+}
+
+.trait-card {
+  padding: 7px 9px !important;
+  box-shadow: 3px 3px 0 var(--ink) !important;
+}
+
+.trait-no {
+  font-size: 9px !important;
+}
+
+.trait-card h4 {
+  font-size: clamp(11.5px, 1.7vh, 13.5px) !important;
+}
+
+.trait-card p {
+  font-size: clamp(9.5px, 1.35vh, 11px) !important;
+}
+
+.profile-quick {
+  gap: 6px !important;
+}
+
+.quick-link {
+  padding: 6px 9px !important;
+  font-size: 9.5px !important;
+  box-shadow: 3px 3px 0 var(--ink) !important;
+}
+
+@media (max-width: 900px) {
+  .profile-stage {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 10px !important;
+  }
+}
+
+/* =====================================================================
+   ===== RONDE 8 — MENU: NOMOR SLOT =====
+   ===================================================================== */
+
+#screen-menu .menu-row {
+  grid-template-columns: auto minmax(0, 1fr) !important;
+  gap: 12px !important;
+  padding: 0 !important;
+}
+
+.menu-no {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  width: clamp(38px, 4.4vw, 52px);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  border-right: 2px solid var(--ink);
+  background: var(--paper);
+}
+
+#screen-menu .menu-row[data-slot="center"] .menu-no {
+  background: var(--ink);
+  color: var(--yellow);
+}
+
+#screen-menu .menu-row .menu-label {
+  margin-right: clamp(10px, 1.6vw, 18px);
+}
+
+/* =====================================================================
+   ===== RONDE 8 — TECH STACK: TEMA GELAP + KARTU VERIFIKASI =====
+   Setiap tool = kartu identitas: nomor slot, ikon, nama, tipe, baris
+   detail (SINCE + status), garis aksen bawah, pola chip. Glitch modal
+   tech tetap.
+   ===================================================================== */
+
+#screen-tech,
+#screen-tech.is-active {
+  background: #0d1117 !important;
+  color: #e6edf3 !important;
+}
+
+#screen-tech .display-title {
+  color: #e6edf3 !important;
+  text-shadow: 3px 3px 0 #000, 5px 5px 0 rgba(255, 85, 0, 0.35) !important;
+}
+
+#screen-tech .kicker,
+#screen-tech .subtitle {
+  color: #8b949e !important;
+}
+
+#screen-tech .tab-row {
+  background: #161b22 !important;
+  border: 2px solid #30363d !important;
+  box-shadow: 4px 4px 0 #000 !important;
+}
+
+#screen-tech .tab {
+  background: #0d1117 !important;
+  color: #8b949e !important;
+  border-right: 2px solid #30363d !important;
+  border-radius: 0 !important;
+  font-family: var(--font-mono) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em;
+}
+
+#screen-tech .tab:hover {
+  color: #e6edf3 !important;
+  background: #21262d !important;
+}
+
+#screen-tech .tab.is-active {
+  background: #e6edf3 !important;
+  color: #0d1117 !important;
+  box-shadow: inset 0 -3px 0 var(--orange) !important;
+}
+
+#screen-tech .github-player-hud {
+  background: #161b22 !important;
+  border: 2px solid #30363d !important;
+  box-shadow: 4px 4px 0 #000 !important;
+  color: #e6edf3 !important;
+}
+
+#screen-tech .player-name {
+  color: #e6edf3 !important;
+  font-family: var(--font-mono) !important;
+}
+
+#screen-tech .player-lvl {
+  background: #0d1117 !important;
+  color: #58a6ff !important;
+  border: 1px solid #30363d !important;
+  border-radius: 0 !important;
+}
+
+#screen-tech .player-stats-mini,
+#screen-tech .player-stats-mini strong {
+  color: #8b949e !important;
+}
+
+#screen-tech .player-stats-mini strong {
+  color: #e6edf3 !important;
+}
+
+#screen-tech .gh-profile-link,
+#screen-tech .neo-btn.gh-profile-link {
+  background: #21262d !important;
+  color: #e6edf3 !important;
+  border: 1px solid #30363d !important;
+  box-shadow: 3px 3px 0 #000 !important;
+  border-radius: 0 !important;
+}
+
+#screen-tech .player-avatar,
+#screen-tech .player-avatar img {
+  border-radius: 0 !important;
+  border: 2px solid #30363d !important;
+}
+
+/* Rak: garis kategori tipis + label kapital. */
+#screen-tech .tech-shelf {
+  scrollbar-color: #30363d #0d1117;
+  scrollbar-width: thin;
+  mask-image: none !important;
+  padding: 2px 12px 10px 2px !important;
+}
+
+#screen-tech .tech-group + .tech-group {
+  border-top: 1px solid #21262d;
+  padding-top: clamp(8px, 1.4vh, 14px);
+  margin-top: clamp(9px, 1.5vh, 14px);
+}
+
+#screen-tech .tech-group-head {
+  border-bottom: 0;
+  justify-content: flex-start;
+  gap: 8px;
+  margin-bottom: 6px;
+  padding-bottom: 0;
+}
+
+#screen-tech .tech-group-head h3 {
+  font-family: var(--font-mono) !important;
+  font-weight: 400 !important;
+  font-size: 10.5px !important;
+  letter-spacing: 0.16em;
+  color: #8b949e !important;
+  text-transform: uppercase;
+}
+
+#screen-tech .tech-group-head h3::before {
+  content: "▚ ";
+  color: var(--orange);
+}
+
+#screen-tech .tech-group-count {
+  border: 1px solid #30363d;
+  border-radius: 0;
+  background: #161b22;
+  color: #8b949e;
+  font-size: 8.5px;
+  padding: 0 5px;
+}
+
+#screen-tech .tech-group-note {
+  margin-left: auto;
+  color: #6e7681 !important;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+}
+
+/* ---- Kartu verifikasi: satu kartu per tool ---- */
+#screen-tech .tech-group-row {
+  grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)) !important;
+  gap: 9px !important;
+}
+
+#screen-tech .tech-icon-card {
+  --card-tint: color-mix(in srgb, var(--tech-accent, #58a6ff) 14%, #161b22);
+  position: relative;
+  display: grid !important;
+  grid-template-columns: 1fr auto !important;
+  grid-template-areas:
+    "no no"
+    "box name"
+    "box type"
+    "meta meta"
+    "chip chip" !important;
+  align-items: start;
+  gap: 0 !important;
+  min-height: 138px !important;
+  padding: 0 0 10px !important;
+  text-align: left;
+  background:
+    repeating-linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.022) 0 2px,
+      transparent 2px 7px
+    ),
+    var(--card-tint) !important;
+  border: 2px solid #30363d !important;
+  border-bottom: 5px solid var(--tech-accent, #58a6ff) !important;
+  border-left: 2px solid #30363d !important;
+  border-radius: 0 !important;
+  box-shadow: 4px 4px 0 #000 !important;
+  color: #e6edf3 !important;
+  overflow: hidden;
+  transition:
+    transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 150ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+/* Nomor slot: strip atas seperti nomor kartu ID. */
+#screen-tech .tech-icon-card .tech-card-slot {
+  grid-area: no;
+  justify-self: stretch;
+  align-self: start;
+  display: block;
+  padding: 3px 8px;
+  margin-bottom: 8px;
+  background: rgba(0, 0, 0, 0.28);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: var(--tech-accent, #58a6ff);
+  text-align: right;
+  opacity: 1;
+}
+
+#screen-tech .tech-icon-card .tech-card-slot::before {
+  content: "ID ";
+  color: #6e7681;
+}
+
+#screen-tech .tech-icon-box {
+  grid-area: box;
+  width: 34px !important;
+  height: 34px !important;
+  margin: 0 10px;
+  padding: 4px !important;
+  border: 1px solid #30363d !important;
+  border-radius: 0 !important;
+  background: #0d1117 !important;
+}
+
+#screen-tech .tech-card-meta {
+  grid-area: meta;
+  display: contents !important;
+}
+
+#screen-tech .tech-card-name {
+  grid-area: name;
+  align-self: end;
+  padding-right: 8px;
+  font-family: var(--font-display) !important;
+  font-size: clamp(12px, 1.5vh, 14px) !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.02em;
+  color: #e6edf3 !important;
+  line-height: 1.05;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#screen-tech .tech-card-type {
+  grid-area: type;
+  align-self: start;
+  padding-right: 8px;
+  font-family: var(--font-mono) !important;
+  font-size: 7.5px !important;
+  letter-spacing: 0.16em;
+  color: #6e7681 !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#screen-tech .tech-card-line {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: normal;
+  padding: 8px 10px 0;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  color: #6e7681;
+  white-space: nowrap;
+}
+
+#screen-tech .tech-card-line b {
+  color: #c9d1d9;
+  font-weight: 700;
+}
+
+#screen-tech .tech-card-line > span:first-child {
+  letter-spacing: 0.14em;
+  color: #6e7681;
+}
+
+#screen-tech .tech-card-status {
+  margin-left: auto;
+  padding: 0 4px;
+  border: 1px solid rgba(34, 197, 94, 0.5);
+  color: #3fb950;
+  font-size: 7px;
+  letter-spacing: 0.14em;
+}
+
+/* Strip "chip" bawah: pola kotak warna aksen (makro kartu). */
+#screen-tech .tech-icon-card::before {
+  content: "";
+  grid-area: chip;
+  align-self: end;
+  height: 6px;
+  margin: 8px 10px 0;
+  background-image:
+    linear-gradient(90deg, var(--tech-accent, #58a6ff) 0 6px, transparent 6px 9px);
+  background-size: 9px 100%;
+  background-repeat: repeat-x;
+  opacity: 0.55;
+}
+
+#screen-tech .tech-icon-card:hover,
+#screen-tech .tech-icon-card:focus-visible {
+  transform: translate(0, -3px) !important;
+  box-shadow: 4px 7px 0 #000, 0 0 0 1px var(--tech-accent, #58a6ff) !important;
+  border-bottom-color: var(--tech-accent, #58a6ff) !important;
+  background-color: #1b222c !important;
+}
+
+#screen-tech .tech-icon-card:hover::before,
+#screen-tech .tech-icon-card:focus-visible::before {
+  animation: idChip 900ms steps(2, end) infinite;
+}
+
+@keyframes idChip {
+  50% { opacity: 1; }
+}
+
+/* Tab quest/repo di atas latar gelap. */
+#screen-tech .quest-card {
+  background: #161b22 !important;
+  border: 2px solid #30363d !important;
+  border-top: 3px solid var(--accent, var(--orange)) !important;
+  box-shadow: 4px 4px 0 #000 !important;
+  color: #e6edf3 !important;
+}
+
+#screen-tech .quest-card:hover {
+  background: #1b222c !important;
+  box-shadow: 2px 2px 0 #000 !important;
+  transform: translate(2px, 2px) !important;
+}
+
+#screen-tech .quest-card h3 {
+  color: #e6edf3 !important;
+  font-family: var(--font-mono) !important;
+  letter-spacing: 0.02em;
+}
+
+#screen-tech .quest-card p {
+  color: #8b949e !important;
+}
+
+#screen-tech .quest-tag {
+  border: 1px solid #30363d !important;
+  color: #8b949e !important;
+  border-radius: 0 !important;
+}
+
+#screen-tech .quest-link {
+  color: #58a6ff !important;
+  border-top: 1px solid #21262d !important;
+}
+
+/* HP: kartu 2 kolom ringkas, gaya ID tetap. */
+@media (max-width: 900px) {
+  #screen-tech .tech-group-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 7px !important;
+  }
+
+  /* Tablet & HP besar: kartu ringkas (slot strip + ikon | nama) */
+  #screen-tech .tech-group-row {
+    gap: 6px !important;
+  }
+
+  #screen-tech .tech-icon-card {
+    min-height: 0 !important;
+    grid-template-columns: 22px minmax(0, 1fr) !important;
+    grid-template-areas: "slot slot" "box name" !important;
+    align-content: start;
+    padding: 1px 5px 4px !important;
+    gap: 0 !important;
+    border-bottom-width: 3px !important;
+  }
+
+  #screen-tech .tech-icon-card .tech-card-slot {
+    grid-area: slot;
+    position: static !important;
+    align-self: stretch;
+    padding: 0 4px !important;
+    margin: 0 0 3px !important;
+    border: 0 !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+    font-size: 7px !important;
+    text-align: right;
+    background: transparent !important;
+  }
+
+  #screen-tech .tech-icon-box {
+    width: 22px !important;
+    height: 22px !important;
+    margin: 0 !important;
+    padding: 2px !important;
+    align-self: center;
+  }
+
+  #screen-tech .tech-card-name {
+    margin: 0 !important;
+    padding: 0 0 0 4px !important;
+    align-self: center;
+    font-size: 10px !important;
+    line-height: 1.1;
+  }
+
+  #screen-tech .tech-card-type,
+  #screen-tech .tech-card-line,
+  #screen-tech .tech-icon-card::before {
+    display: none !important;
+  }
+
+  #screen-tech .tech-group-head {
+    margin-bottom: 4px;
+  }
+
+  #screen-tech .tech-group + .tech-group {
+    padding-top: 6px;
+    margin-top: 6px;
+  }
+
+  #screen-tech .tech-icon-box {
+    width: 26px !important;
+    height: 26px !important;
+    margin: 0 8px;
+  }
+
+  #screen-tech .tech-card-name {
+    font-size: 11.5px !important;
+  }
+
+  #screen-tech .tech-card-line {
+    padding: 6px 8px 0;
+  }
+
+  #screen-tech .tech-group-note {
+    display: none !important;
+  }
+}
+
+/* HP pendek (<= 700 tinggi): sembunyikan baris SINCE supaya 18 kartu muat. */
+@media (max-width: 900px) and (max-height: 700px) {
+  #screen-tech .tech-icon-card {
+    min-height: 0 !important;
+    grid-template-areas:
+      "box name"
+      "box type"
+      "chip chip" !important;
+    padding-bottom: 8px !important;
+  }
+
+  #screen-tech .tech-icon-card .tech-card-slot {
+    position: absolute;
+    top: 0;
+    right: 0;
+    margin: 0;
+    padding: 1px 5px;
+    background: rgba(0, 0, 0, 0.45);
+    border: 0;
+    border-left: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 7px;
+  }
+
+  #screen-tech .tech-icon-card .tech-card-slot::before {
+    content: "";
+  }
+
+  #screen-tech .tech-card-line {
+    display: none !important;
+  }
+
+  #screen-tech .tech-icon-box {
+    align-self: center;
+    margin-top: 14px !important;
+  }
+
+  #screen-tech .tech-card-name {
+    margin-top: 12px;
+  }
+}
+
+/* Landscape HP: kategori jadi kolom label tipis + 3 kolom kartu mikro. */
+@media (max-height: 500px) {
+  #screen-tech .tech-header-wrap {
+    gap: 4px !important;
+  }
+
+  #screen-tech .github-player-hud {
+    padding: 3px 6px !important;
+  }
+
+  #screen-tech .tech-shelf {
+    padding: 0 4px 2px 0 !important;
+  }
+
+  #screen-tech .tech-group {
+    display: grid;
+    grid-template-columns: 62px minmax(0, 1fr);
+    align-items: start;
+    gap: 5px;
+  }
+
+  #screen-tech .tech-group-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    margin: 0 !important;
+    width: 62px;
+  }
+
+  #screen-tech .tech-group-head h3 {
+    font-size: 7.5px !important;
+    letter-spacing: 0.06em;
+    white-space: normal;
+  }
+
+  #screen-tech .tech-group-count {
+    display: none;
+  }
+
+  #screen-tech .tech-group + .tech-group {
+    margin-top: 4px;
+    padding-top: 4px;
+  }
+
+  #screen-tech .tech-group-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+  }
+
+  #screen-tech .tech-icon-card {
+    grid-template-columns: 18px minmax(0, 1fr) !important;
+    grid-template-areas: "slot slot" "box name" !important;
+    align-content: start;
+    min-height: 0 !important;
+    padding: 1px 4px 3px !important;
+    border-bottom-width: 3px !important;
+    gap: 0 !important;
+  }
+
+  #screen-tech .tech-icon-box {
+    width: 18px !important;
+    height: 18px !important;
+    margin: 0 !important;
+    padding: 1px !important;
+    align-self: center;
+  }
+
+  #screen-tech .tech-card-name {
+    margin: 0 !important;
+    padding: 0 !important;
+    align-self: center;
+    font-size: 7.5px !important;
+    line-height: 1.1;
+  }
+
+  #screen-tech .tech-card-type,
+  #screen-tech .tech-card-line,
+  #screen-tech .tech-icon-card::before {
+    display: none !important;
+  }
+
+  #screen-tech .tech-icon-card .tech-card-slot {
+    grid-area: slot;
+    position: static !important;
+    align-self: stretch;
+    padding: 0 3px !important;
+    margin: 0 0 2px !important;
+    border: 0 !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+    font-size: 6px !important;
+    text-align: right;
+    background: transparent !important;
+  }
+
+  #screen-tech .tech-icon-card .tech-card-slot::before {
+    content: "ID ";
+  }
+}
+
+/* =====================================================================
+   ===== RONDE 8 — LOADER: tidak membosankan (ghost tetap di tengah) =====
+   Latar kaset, sweep diagonal, angka 0-100, tiga slot kaset. Blok ghost
+   TIDAK disentuh; semua di sini memakai pembungkus .loader.
+   ===================================================================== */
+
+.loader {
+  background-color: var(--paper) !important;
+}
+
+.loader::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(17, 17, 17, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(17, 17, 17, 0.05) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.loader::after {
+  content: "";
+  position: absolute;
+  inset: -60%;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      115deg,
+      transparent 0 46px,
+      rgba(255, 85, 0, 0.07) 46px 47px
+    );
+  animation: loaderSweep 9s linear infinite;
+}
+
+@keyframes loaderSweep {
+  to { transform: translate3d(120px, 120px, 0); }
+}
+
+.loader > * {
+  position: relative;
+  z-index: 2;
+}
+
+.loader-brand {
+  font-family: var(--font-title) !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+
+.loader-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.loader-label::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: var(--orange);
+  border: 1px solid var(--ink);
+  animation: loaderBlink 1s steps(2, end) infinite;
+}
+
+@keyframes loaderBlink {
+  50% { opacity: 0.15; }
+}
+
+.loader-track {
+  height: 12px !important;
+  border: 2px solid var(--ink) !important;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(17, 17, 17, 0.08) 0 6px,
+    transparent 6px 12px
+  ) !important;
+  overflow: hidden;
+}
+
+.loader-bar {
+  height: 100%;
+  background:
+    repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 6px),
+    var(--orange);
+  transition: width 180ms steps(4, end);
+}
+
+.loader-meta {
+  font-family: var(--font-mono);
+  letter-spacing: 0.08em;
+}
+
+.loader-meta::after {
+  content: "";
+  display: block;
+  height: 8px;
+  margin-top: 6px;
+  background-image:
+    linear-gradient(90deg, var(--ink) 0 22px, transparent 22px 28px);
+  background-size: 28px 100%;
+  background-repeat: repeat-x;
+  opacity: 0.35;
+}
+
+/* Tiga lampu kaset berkedip bergantian. */
+.loader-meta::before {
+  content: "\25A0  \25A0  \25A0";
+  display: block;
+  margin-bottom: 4px;
+  font-size: 9px;
+  letter-spacing: 0.5em;
+  color: var(--orange);
+  animation: cassetteLights 1.2s steps(3, end) infinite;
+}
+
+@keyframes cassetteLights {
+  0% { opacity: 1; }
+  33% { opacity: 0.55; }
+  66% { opacity: 0.25; }
+  100% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader::after,
+  .loader-label::before,
+  .loader-meta::before {
+    animation: none !important;
+  }
+}
+
+/* =====================================================================
+   ===== RONDE 8 — TECH: PADATKAN HEADER =====
+   ===================================================================== */
+
+#screen-tech .screen-head {
+  margin-bottom: 4px !important;
+}
+
+#screen-tech .screen-head .display-title {
+  font-size: clamp(18px, 2vw, 24px) !important;
+}
+
+#screen-tech .tech-header-wrap {
+  gap: 6px !important;
+}
+
+/* =====================================================================
+   ===== RONDE 8 — TECH: KARTU MIKRO 320 =====
+   Di layar <= 380px kartu ID dilipat jadi satu baris padat; detailnya
+   tetap ada di modal saat diklik.
+   ===================================================================== */
+
+@media (max-width: 380px) {
+  #screen-tech .tech-group-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+  }
+
+  #screen-tech .tech-icon-box {
+    align-self: center;
+  }
+
+  #screen-tech .tech-icon-card {
+    grid-template-columns: 20px minmax(0, 1fr) !important;
+    grid-template-areas: "slot slot" "box name" !important;
+    align-items: center;
+    min-height: 0 !important;
+    padding: 2px 4px 3px !important;
+    border-bottom-width: 3px !important;
+    gap: 0 !important;
+    align-content: start;
+  }
+
+  #screen-tech .tech-icon-box {
+    grid-area: box;
+    width: 20px !important;
+    height: 20px !important;
+    margin: 0 !important;
+    padding: 2px !important;
+    align-self: center;
+  }
+
+  #screen-tech .tech-card-meta {
+    display: contents !important;
+  }
+
+  #screen-tech .tech-card-name {
+    grid-area: name;
+    margin: 0 !important;
+    align-self: center;
+    padding: 0 2px 0 0 !important;
+    font-size: 8px !important;
+    line-height: 1.1;
+  }
+
+  #screen-tech .tech-card-type {
+    display: none !important;
+  }
+
+  #screen-tech .tech-icon-card .tech-card-slot {
+    grid-area: slot;
+    position: static !important;
+    align-self: stretch;
+    padding: 0 4px !important;
+    margin: 0 0 3px !important;
+    border: 0 !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+    font-size: 6px !important;
+    text-align: right;
+    background: transparent !important;
+  }
+
+  #screen-tech .tech-icon-card .tech-card-slot::before {
+    content: "ID ";
+  }
+
+  #screen-tech .tech-icon-card::before {
+    display: none;
+  }
+
+  #screen-tech .tech-card-line {
+    display: none !important;
+  }
+
+  #screen-tech .tech-group {
+    margin-top: 4px !important;
+    padding-top: 3px !important;
+  }
+
+  #screen-tech .tech-group-head {
+    margin-bottom: 3px !important;
+  }
+
+  #screen-tech .tech-group-head h3 {
+    font-size: 9px !important;
+  }
+
+  #screen-tech .tech-group-count {
+    font-size: 7px !important;
+    padding: 0 3px !important;
+  }
+
+  #screen-tech .tech-shelf {
+    padding-bottom: 4px !important;
+  }
+}

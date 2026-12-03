@@ -271,6 +271,14 @@ const TECH_GROUPS = [
   { id: "os", label: "SYSTEMS / OS", note: "mesin yang dipakai" },
 ];
 
+// Tahun rilis / mulai dipakai, untuk baris detail di kartu verifikasi.
+const TECH_SINCE = {
+  HTML: "1993", CSS: "1996", BASH: "1989", JAVASCRIPT: "1995", "C++": "1985",
+  PHP: "1995", REACT: "2013", PYTHON: "1991", VITE: "2020", TERMINAL: "1971",
+  CLOUDFLARE: "2009", FIGMA: "2012", GITHUB: "2008", ARDUINO: "2005",
+  FACEBOOK: "2004", "ARCH LINUX": "2002", DEBIAN: "1993", UBUNTU: "2004",
+};
+
 function buildSkillCard(item) {
   const card = document.createElement("button");
   card.type = "button";
@@ -294,7 +302,19 @@ function buildSkillCard(item) {
   const type = document.createElement("span");
   type.className = "tech-card-type";
   type.textContent = item.type;
-  meta.append(name, type);
+
+  // Detail baris kedua ala kartu identitas: jenis + status pakai.
+  const line = document.createElement("span");
+  line.className = "tech-card-line";
+  const since = document.createElement("span");
+  since.textContent = "SINCE";
+  const sinceVal = document.createElement("b");
+  sinceVal.textContent = TECH_SINCE[item.name] || "—";
+  const status = document.createElement("span");
+  status.className = "tech-card-status";
+  status.textContent = "AKTIF";
+  line.append(since, sinceVal, status);
+  meta.append(name, type, line);
 
   const slot = document.createElement("span");
   slot.className = "tech-card-slot";

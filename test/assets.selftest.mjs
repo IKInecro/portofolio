@@ -31,6 +31,7 @@ check("folder assets/posters ada", existsSync(postersDir));
 
 const fontsDir = join(root, "assets/fonts");
 for (const f of [
+  "oswald-latin.woff2",
   "vcr-osd-mono-latin.woff2",
   "space-grotesk-latin.woff2",
   "jetbrains-mono-latin.woff2",

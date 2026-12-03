@@ -599,3 +599,58 @@ test("paging arcade memindahkan fokus ke kartu baru", () => {
   assert.match(keyBlock[0], /preventDefault/);
   assert.match(keyBlock[0], /stopPropagation/);
 });
+
+test("ronde 8: menu selector slot (3 terlihat, sisanya mundur)", () => {
+  assert.match(html, /id="menuSlotWindow"/, "penanda jendela slot ada");
+  assert.match(html, /class="menu-row[\s\S]*data-screen="profile"/);
+  assert.equal((html.match(/class="menu-row/g) || []).length, 6, "enam baris tetap enam");
+  assert.equal((html.match(/class="menu-no"/g) || []).length, 6, "tiap baris punya nomor slot");
+  assert.match(css, /\.menu-row\[data-slot="center"\][\s\S]*?background:\s*var\(--orange\)/, "tengah = oranye");
+  assert.match(css, /translateY\(calc\(-50% \+ var\(--slot-y, 0px\)\)\)/, "baris digeser transform");
+  assert.match(main, /addEventListener\(\s*"wheel"/, "roda menu ada");
+  assert.match(main, /aria-current/, "aria-current untuk item tengah");
+});
+
+test("ronde 8: judul kembali Oswald, VCR hanya label", () => {
+  assert.match(css, /--font-title:\s*"Oswald"/, "variabel font judul");
+  assert.match(css, /url\("\.\.\/assets\/fonts\/oswald-latin\.woff2"\)/, "Oswald self-host");
+  assert.match(html, /assets\/fonts\/oswald-latin\.woff2/);
+  assert.match(css, /#menuHeading\.brutal-headline,[\s\S]*?font-family:\s*var\(--font-title\)/, "judul menu Oswald");
+});
+
+test("ronde 8: tech stack gelap + kartu verifikasi", () => {
+  assert.match(css, /#screen-tech\.is-active \{[^}]*background:\s*#0d1117/, "latar gelap lagi");
+  const card = css.match(/#screen-tech \.tech-icon-card \{[\s\S]*?\n\}/);
+  assert.ok(card, "aturan kartu tech");
+  const accented = [...css.matchAll(/#screen-tech \.tech-icon-card \{[^}]*?\}/g)].some((m) => /border-bottom:\s*5px solid var\(--tech-accent/.test(m[0]));
+  assert.ok(accented, "garis aksen bawah");
+  assert.match(css, /#screen-tech \.tech-card-line/, "baris SINCE/status");
+  assert.match(readFileSync(new URL("../js/tech.js", import.meta.url), "utf8"), /TECH_SINCE/);
+});
+
+test("ronde 8: kartu profil bergaya GitHub, glitch tetap", () => {
+  assert.match(html, /class="gh-cover"/);
+  assert.match(html, /class="gh-stats"/);
+  assert.match(html, /class="gh-bars"/);
+  assert.match(html, /class="gh-cells"/);
+  assert.match(html, /data-text="IKI MARCO"[^>]*id="profileGlitchHeadline"/, "glitch judul utuh");
+  assert.match(main, /function renderContributionGraph/);
+  assert.equal((html.match(/class="gh-cells"/g) || []).length, 1);
+});
+
+test("ronde 8: grid latar satu sumber & ghost tak berubah", () => {
+  assert.equal((html.match(/menu-bg-grid/g) || []).length, 0, "grid lama sudah dibuang");
+  assert.doesNotMatch(css, /\.menu-bg-grid[^{]*\{[^}]*background-image/);
+  assert.match(css, /\.deck::after \{[\s\S]*?background-size:\s*32px 32px/);
+  for (const kf of ["ghostShake", "ghostGlitch", "ghostDragShake", "upNDown"]) {
+    assert.equal((css.match(new RegExp("@keyframes " + kf + "\\b", "g")) || []).length, 1, kf);
+  }
+});
+
+test("ronde 8: loader hidup tapi ghost loader tetap", () => {
+  assert.match(css, /@keyframes loaderSweep/);
+  assert.match(css, /@keyframes loaderBlink/);
+  assert.match(css, /@keyframes cassetteLights/);
+  assert.match(html, /id="ghost"[^>]*aria-label="Ghost sedang memuat aset"/);
+  assert.match(html, /id="loaderPercent"/);
+});
