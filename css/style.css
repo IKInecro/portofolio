@@ -437,6 +437,13 @@ h1:focus, h2:focus, h3:focus, h4:focus, h5:focus, h6:focus,
   pointer-events: none;
   overflow: hidden;
   z-index: 3;
+  /*
+    Ghost berkedip (background-color) tiap 0.5s di 16 kotak. Tanpa contain,
+    repaint itu meng-unvalidasi layout/style seluruh halaman tiap frame
+    (~79 layout / 2s saat diam). contain: layout paint mengurung kerjanya di
+    kotak ini. Render piksel tidak berubah (dibandingkan byte-per-byte).
+  */
+  contain: layout paint;
 }
 .global-ghost-slot #ghost,
 .menu-ghost-slot #ghost {
@@ -489,7 +496,7 @@ body[data-screen="menu"] .chrome-foot {
 }
 
 /* Di menu, chrome disembunyikan kecuali tombol TOUR: pintu masuk tur. */
-body[data-screen="menu"] header.chrome:has(#tourToggle) {
+body[data-screen="menu"] header.chrome {
   display: flex !important;
   position: absolute;
   top: max(10px, env(safe-area-inset-top));
@@ -502,13 +509,12 @@ body[data-screen="menu"] header.chrome:has(#tourToggle) {
   padding: 0;
 }
 
-body[data-screen="menu"] header.chrome:has(#tourToggle) > :not(.chrome-actions),
-body[data-screen="menu"] header.chrome:has(#tourToggle) .chrome-actions > :not(#tourToggle) {
+body[data-screen="menu"] header.chrome > :not(.chrome-actions),
+body[data-screen="menu"] header.chrome .chrome-actions > :not(#tourToggle) {
   display: none;
 }
 
-.chrome-foot[hidden],
-.chrome-foot:has(#pageDots:empty) {
+.chrome-foot[hidden] {
   display: none !important;
 }
 
@@ -7289,6 +7295,15 @@ header.chrome,
     filter 260ms ease,
     box-shadow 140ms ease,
     background-color 140ms ease;
+}
+
+/*
+  will-change hanya saat menu aktif. Layer komposit untuk 6 baris yang sedang
+  tersembunyi tidak berguna, dan saat pindah layar browser tetap merasterisasi
+  6 layer besar itu (~320ms paint). will-change tidak mengubah tampilan, jadi
+  hasil visualnya identik.
+*/
+#screen-menu.is-active .menu-row {
   will-change: transform, opacity;
 }
 

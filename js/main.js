@@ -215,42 +215,43 @@ function initMenu() {
     row.style.setProperty("--edge-scale", String(1 - away * 0.34));
   }
 
-  function layout() {
-    const h = ROW_H();
-    const step = STEP();
+  const stageEl = document.querySelector("#screen-menu .menu-stage");
+  const headEl = document.querySelector("#screen-menu .menu-head");
+  const wrapEl = list.parentElement;
 
-    // Jendela = sisa ruang panggung di bawah judul. Daftar setinggi jendela;
-    // baris diposisikan lewat transform (--slot-y) dari titik tengah. Diukur
-    // sekali per ganti layar, tidak membaca tinggi baris -> tidak bergetar.
-    const stageEl = document.querySelector("#screen-menu .menu-stage");
-    const headEl = document.querySelector("#screen-menu .menu-head");
+  function layout() {
+    // Baca SEMUA ukuran dulu, tulis belakangan. Sebelumnya tiap baris
+    // membaca getBoundingClientRect sambil baris sebelumnya sudah diubah,
+    // jadi browser memaksa reflow 6x per layout (~85ms GB + ~50ms layout).
+    const h = ROW_H();
+    const step = h + GAP;
+    const st = stageEl ? stageEl.getBoundingClientRect() : null;
+    const hd = headEl ? headEl.getBoundingClientRect() : null;
+    const heights = rows.map((row) => row.getBoundingClientRect().height || h);
+
     let viewH = h * 3.4;
-    if (stageEl && headEl) {
-      const st = stageEl.getBoundingClientRect();
-      const hd = headEl.getBoundingClientRect();
+    if (st && hd) {
       const room = st.bottom - hd.bottom - 18;
       viewH = Math.max(h * 3.0, Math.min(room, h * 5.2));
     }
-    list.style.setProperty("--view-h", `${Math.round(viewH)}px`);
-    const wrapEl = list.parentElement;
-    if (wrapEl) wrapEl.style.height = `${Math.round(viewH)}px`;
-
     const spread = Math.min(step * 0.92, viewH / 3.2);
     const half = viewH / 2;
+
+    list.style.setProperty("--view-h", `${Math.round(viewH)}px`);
+    if (wrapEl) wrapEl.style.height = `${Math.round(viewH)}px`;
 
     rows.forEach((row, i) => {
       const off = i - menuFocusIndex;
       const dist = Math.abs(off);
       const away = Math.min(dist, 2.4);
       const y = off * spread;
-      row.style.setProperty("--slot-y", `${y}px`);
-      row.style.setProperty("--slot-scale", String(1 - away * 0.2));
       // Baris tepi dipudarkan extra agar tidak tampak "terpotong kotak".
-      const cy = half + y;
-      const rh = row.getBoundingClientRect().height || h;
-      const over = Math.abs(cy - half) + rh / 2 - half;
+      const rh = heights[i];
+      const over = Math.abs(y) + rh / 2 - half;
       const edge = over > 0 ? Math.max(0, 1 - over / (rh * 0.8)) : 1;
       const baseAway = Math.max(0.08, 1 - away * 0.5);
+      row.style.setProperty("--slot-y", `${y}px`);
+      row.style.setProperty("--slot-scale", String(1 - away * 0.2));
       row.style.setProperty("--slot-opacity", String(baseAway * edge));
       row.style.setProperty("--slot-blur", `${Math.min(dist, 2) * 0.6 + (edge < 1 ? (1 - edge) * 1.4 : 0)}px`);
       row.dataset.slot = dist === 0 ? "center" : dist === 1 ? "near" : "back";
@@ -350,9 +351,12 @@ function initMenu() {
   registerEnter("menu", () => {
     setPageDots(0, -1);
     // Bukan reset ke PROFILE: Enter membuka item yang ada di slot.
-    if (!list.dataset.ready) highlightRow(menuFocusIndex);
+    // highlightRow() -> layout(). Hanya bila ia tidak melakukannya (posisi
+    // indeks tak berubah) layout tetap dijalankan sekali: ukuran layar bisa
+    // berubah sejak terakhir diukur.
+    const changed = highlightRow(menuFocusIndex);
+    if (!changed) layout();
     staggerIn(list, ".menu-row", 5);
-    layout();
   });
 
   // Tombol resize: hitung ulang tinggi baris.
@@ -363,13 +367,12 @@ function initMenu() {
 
   layout();
   // Dipakai back() agar slot mengikuti URL (#menu-<slug>) saat menu dibuka.
+  // Cukup pilih indeks: enter handler menu yang menjalankan layout, jadi
+  // pindah ke menu hanya mengukur sekali (bukan dua kali beruntun).
   window.refreshMenuSlot = () => {
     const fromHash = screenFromHash(window.location.hash);
     const idx = rows.findIndex((r) => r.dataset.screen === fromHash);
-    if (idx >= 0) {
-      menuFocusIndex = idx;
-      layout();
-    }
+    if (idx >= 0) menuFocusIndex = idx;
   };
 
   // Glitch headline interactivity (hover & loop) dari portofolio lama

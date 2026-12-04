@@ -42,9 +42,15 @@ function animate(element, frames, options) {
 
 function settle(animation, limit = 500) {
   if (!animation) return Promise.resolve();
+  // Batas tunggu ~durasi animasi + margin kecil. Animasi tetap jalan penuh
+  // (fill: both); setelah waktunya frame terakhir = posisi akhir, jadi
+  // dianggap selesai walau rAF tersendat. Tanpa ini navigasi bisa terkunci
+  // 500ms+ saat raster berat, dan itulah yang terasa sebagai "lag".
+  const dur = animation.effect?.getTiming?.().duration;
+  const ms = typeof dur === "number" && Number.isFinite(dur) ? Math.min(limit, dur + 80) : limit;
   return Promise.race([
     animation.finished.catch(() => {}),
-    new Promise((resolve) => setTimeout(resolve, limit)),
+    new Promise((resolve) => setTimeout(resolve, ms)),
   ]);
 }
 
