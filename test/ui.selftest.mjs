@@ -654,3 +654,29 @@ test("ronde 8: loader hidup tapi ghost loader tetap", () => {
   assert.match(html, /id="ghost"[^>]*aria-label="Ghost sedang memuat aset"/);
   assert.match(html, /id="loaderPercent"/);
 });
+
+test("ronde 9: slot menu pudar bukan terpotong + judul tengah", () => {
+  assert.match(css, /#screen-menu \.menu-list-wrap \{[^}]*mask-image/, "jendela memudar");
+  assert.doesNotMatch(css, /#screen-menu \.menu-list-wrap \{[^}]*overflow:\s*hidden[^}]*\}[^}]*height:\s*calc\(var\(--slot-window-h/, "tinggi jendela dari JS");
+  assert.match(css, /#screen-menu \.menu-head \{[^}]*text-align:\s*center/, "judul tengah");
+  assert.match(html, /class="menu-side menu-side-l"/, "plat status kiri");
+  assert.match(html, /class="menu-side menu-side-r"/, "plat kontrol kanan");
+  assert.match(main, /--slot-opacity/, "opacity per baris");
+});
+
+test("ronde 9: menu ingat item lewat #menu-<slug>", () => {
+  const coreSrc = readFileSync(new URL("../js/core.js", import.meta.url), "utf8");
+  assert.match(coreSrc, /startsWith\("menu-"\)/, "hash #menu-<slug> dikenali");
+  assert.match(main, /menuReturnSlug/);
+  assert.match(main, /refreshMenuSlot/);
+  assert.match(main, /window\.history\.replaceState\(null, "", `#menu-\$\{slug\}`\)/);
+  const backFn = main.match(/export function back\(\) \{[\s\S]*?\n\}/);
+  assert.ok(backFn, "back()");
+  assert.match(backFn[0], /#menu-\$\{entry\}/, "back menulis #menu-<item>");
+  assert.match(backFn[0], /historyDepth = 0/, "tanpa menumpuk riwayat");
+});
+
+test("ronde 9: foto profil sedikit lebih besar", () => {
+  const rule = [...css.matchAll(/\.profile-img-box \{[^}]*\}/g)].map((m) => m[0]).pop();
+  assert.match(rule, /width:\s*clamp\(118px/, "lebar foto dinaikkan");
+});

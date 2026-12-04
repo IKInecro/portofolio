@@ -7184,6 +7184,7 @@ header.chrome,
   grid-area: list;
   width: 100%;
   max-width: 620px;
+  height: var(--view-h, 200px);
   pointer-events: auto;
   isolation: isolate;
 }
@@ -7258,7 +7259,8 @@ header.chrome,
 #screen-menu .menu-list {
   position: relative;
   display: block !important;
-  height: calc(var(--row-h, 60px) * 1.55);
+  height: var(--view-h, 200px);
+  overflow: visible;
   max-width: none;
   width: 100%;
   margin: 0 auto;
@@ -7334,8 +7336,13 @@ header.chrome,
 
 /* Item belakang tidak boleh melebihi tinggi jendela layar. */
 #screen-menu .menu-list-wrap {
+  /* Tinggi jendela diisi JS (--view-h); baris di luar tetap dipudarkan. */
   max-height: 100%;
+  height: var(--view-h, 200px);
+  margin: 0 auto;
   overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 12%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 12%, #000 88%, transparent 100%);
 }
 
 /* Reduced-motion: tanpa transisi/blur; posisi tetap di slot. */
@@ -8617,3 +8624,202 @@ header.chrome,
     padding-bottom: 4px !important;
   }
 }
+
+/* =====================================================================
+   ===== RONDE 9 — SLOT TIDAK TERPOTONG + MENU LEBIH RAMAI =====
+   ===================================================================== */
+
+/* Daftar WAJIB block (aturan grid lama masih menang dan menumpuk baris). */
+#screen-menu #menuList,
+#screen-menu .menu-list {
+  display: block !important;
+  align-content: normal;
+}
+
+/* Judul IKI MARCO di tengah. */
+#screen-menu .menu-head {
+  text-align: center !important;
+  align-items: center !important;
+}
+
+#screen-menu #menuHeading.brutal-headline {
+  text-align: center !important;
+}
+
+#screen-menu .menu-head .head-underline {
+  margin: 10px auto 0;
+}
+
+/* Menu lebih ramai: plat kiri (statistik) + kanan (hint). */
+.menu-side {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: clamp(118px, 13vw, 168px);
+  pointer-events: none;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  z-index: 2;
+}
+
+.menu-side-l { left: clamp(8px, 2vw, 32px); }
+.menu-side-r { right: clamp(8px, 2vw, 32px); align-items: flex-end; text-align: right; }
+
+.menu-side .side-title {
+  font-size: 8px;
+  letter-spacing: 0.18em;
+  color: var(--ink);
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 3px;
+  margin-bottom: 1px;
+}
+
+.menu-side .side-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.menu-side .side-row b { color: var(--ink); font-weight: 700; }
+
+.menu-side .side-chip {
+  border: 1.5px solid var(--ink);
+  padding: 1px 5px;
+  color: var(--ink);
+  align-self: flex-start;
+}
+
+.menu-side-r .side-chip { align-self: flex-end; }
+
+.menu-side kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 3px;
+  border: 1.5px solid var(--ink);
+  font-family: inherit;
+  font-size: 8px;
+  color: var(--ink);
+  background: var(--white);
+}
+
+/* Garis sudut hiasan di panggung menu. */
+.menu-stage::before,
+.menu-stage::after {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-color: var(--ink);
+  border-style: solid;
+  pointer-events: none;
+}
+
+.menu-stage::before { left: 0; top: 0; border-width: 2px 0 0 2px; }
+.menu-stage::after { right: 0; bottom: 0; border-width: 0 2px 2px 0; }
+
+@media (max-width: 1180px) {
+  .menu-side { display: none; }
+}
+
+/* =====================================================================
+   ===== RONDE 9 — FOTO PROFIL SEDIKIT LEBIH BESAR =====
+   ===================================================================== */
+
+.profile-img-box {
+  width: clamp(118px, 11.6vw, 156px) !important;
+}
+
+.profile-photo-wrap {
+  margin: -46px 14px 10px !important;
+}
+
+.gh-cover {
+  height: clamp(66px, 10vh, 94px);
+}
+
+/* =====================================================================
+   ===== RONDE 9 — DAFTAR SLOT: PUDAR, BUKAN TERPOTONG =====
+   Jendela terlihat membuka ke belakang: item luar pudar + menyusut, tepi
+   jendela memudar lewat mask. Bila terlalu pendek, daftar scroll tipis.
+   ===================================================================== */
+
+#screen-menu .menu-list-wrap {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    transparent 0,
+    #000 34px,
+    #000 calc(100% - 34px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    transparent 0,
+    #000 34px,
+    #000 calc(100% - 34px),
+    transparent 100%
+  );
+}
+
+/* Daftar boleh digulir sedikit bila ruang tidak cukup; scrollbar tipis. */
+#screen-menu #menuList,
+#screen-menu .menu-list {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  scroll-padding-block: 60px;
+}
+
+#screen-menu #menuList::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+/* Daftar = panggung baris; tidak digulir (posisi via transform). */
+#screen-menu #menuList,
+#screen-menu .menu-list {
+  overflow: visible !important;
+  touch-action: pan-y;
+}
+
+/* Tetangga (near) tetap terlihat pudar; item belakang mengecil ke belakang. */
+#screen-menu .menu-row[data-slot="near"] {
+  outline: 2px dashed rgba(17, 17, 17, 0.35);
+  outline-offset: 2px;
+}
+
+#screen-menu .menu-row[data-slot="back"] {
+  box-shadow: 2px 2px 0 rgba(17, 17, 17, 0.25) !important;
+  border-color: rgba(17, 17, 17, 0.3) !important;
+}
+
+/* Item belakang tidak memicu kedip glitch (hemat & tidak penting). */
+#screen-menu .menu-row[data-slot="back"] .menu-label::after {
+  opacity: 0.2;
+}
+
+/* Di layar pendek, kurangi mask agar item atas tetap terlihat. */
+@media (max-height: 700px) {
+  #screen-menu .menu-list-wrap {
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
+  }
+}
+
+/* Jendela pemandangan: tepi atas/bawah memudar sehingga baris tetangga
+   tampak "masuk ke belakang", bukan dipotong garis lurus. */
+#screen-menu .menu-list-wrap {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 12%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 12%, #000 88%, transparent 100%);
+}
+

@@ -26,10 +26,12 @@ export function formatCounter(index, total, pad = 2) {
 }
 
 export function screenFromHash(hash) {
-  const id = String(hash || "")
+  let id = String(hash || "")
     .replace(/^#/, "")
     .replace(/^\//, "")
     .toLowerCase();
+  // #menu-<slug>: URL menu mengingat layar terakhir, jadi buka layar itu.
+  if (id.startsWith("menu-")) id = id.slice(5);
   return SCREEN_IDS.includes(id) ? id : "menu";
 }
 

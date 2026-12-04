@@ -159,6 +159,14 @@ const MOBILE_QUERY = "(max-width: 640px)";
 let profilePage = 0;
 
 let menuFocusIndex = 0;
+// Layar yang sedang aktif menurut router (current). Dipakai saat memilih item:
+// "#menu-tech" = layar tech yang sedang dibuka lewat menu.
+function markMenuReturn(screen) {
+  menuReturnSlug = screen && screen !== "menu" ? screen : menuReturnSlug;
+}
+
+// Saat layar berganti selesai, simpan slug tujuan sebagai "menu terakhir".
+window.__onScreenChanged = null;
 
 function handleJump(event) {
   const button = event.target.closest("button[data-screen]");
@@ -174,40 +182,84 @@ function initMenu() {
   const rows = Array.from(list.querySelectorAll(".menu-row"));
   const windowEl = document.getElementById("menuSlotWindow");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  // Jendela slot: item tepat di slot memakai tinggi baris, sisanya bertumpuk
-  // di belakang (scaley + opacity, digerbangi jarak). Murni transform, jadi
-  // daftar tidak pernah membuat overflow/scroll halaman.
+
+  // Objek slot: semua baris ditumpuk di tengah jendela. Baris tepat di slot
+  // penuh & terang; tetangganya pudar, mengecil, dan mundur ke belakang.
   const GAP = 12;
   const ROW_H = () => Math.round(rows[0]?.getBoundingClientRect().height || 60);
   const STEP = () => ROW_H() + GAP;
-  const MAX_VISIBLE = 1.6; // item ke-2 mulai pudar total
+
+  // Item awal mengikuti URL. Saat muat langsung #menu-tech, layar TECH STACK
+  // terbuka dan slot juga menunjuk TECH STACK; saat kembali via tombol MENU,
+  // URL sudah #menu-tech sehingga slot pulih ke item yang sama.
+  {
+    const fromHash = screenFromHash(window.location.hash);
+    const idx = rows.findIndex((r) => r.dataset.screen === fromHash);
+    if (idx >= 0) menuFocusIndex = idx;
+    menuReturnSlug = fromHash === "menu" ? "profile" : fromHash;
+  }
+
+  // Baris di luar ruang terlihat tidak boleh "terpotong" jadi kotak setengah.
+  // Himpunannya mengecil & memudar tanpa batas sampai pusatnya lewat tepi.
+  function fadeNearEdge(row, centerY, half) {
+    const r = row.getBoundingClientRect();
+    const cy = r.top + r.height / 2;
+    const over = Math.abs(cy - centerY) + r.height / 2 - half;
+    if (over <= 0) {
+      row.style.setProperty("--edge-fade", "1");
+      row.style.setProperty("--edge-scale", "1");
+      return;
+    }
+    const away = Math.min(1, over / (r.height * 0.9));
+    row.style.setProperty("--edge-fade", String(1 - away));
+    row.style.setProperty("--edge-scale", String(1 - away * 0.34));
+  }
 
   function layout() {
-    const step = STEP();
     const h = ROW_H();
+    const step = STEP();
+
+    // Jendela = sisa ruang panggung di bawah judul. Daftar setinggi jendela;
+    // baris diposisikan lewat transform (--slot-y) dari titik tengah. Diukur
+    // sekali per ganti layar, tidak membaca tinggi baris -> tidak bergetar.
+    const stageEl = document.querySelector("#screen-menu .menu-stage");
+    const headEl = document.querySelector("#screen-menu .menu-head");
+    let viewH = h * 3.4;
+    if (stageEl && headEl) {
+      const st = stageEl.getBoundingClientRect();
+      const hd = headEl.getBoundingClientRect();
+      const room = st.bottom - hd.bottom - 18;
+      viewH = Math.max(h * 3.0, Math.min(room, h * 5.2));
+    }
+    list.style.setProperty("--view-h", `${Math.round(viewH)}px`);
+    const wrapEl = list.parentElement;
+    if (wrapEl) wrapEl.style.height = `${Math.round(viewH)}px`;
+
+    const spread = Math.min(step * 0.92, viewH / 3.2);
+    const half = viewH / 2;
+
     rows.forEach((row, i) => {
       const off = i - menuFocusIndex;
       const dist = Math.abs(off);
-      const clampDist = Math.min(dist, MAX_VISIBLE);
-      const scale = 1 - clampDist * 0.22;
-      const y = off * step * 0.86;
+      const away = Math.min(dist, 2.4);
+      const y = off * spread;
       row.style.setProperty("--slot-y", `${y}px`);
-      row.style.setProperty("--slot-scale", String(scale));
-      row.style.setProperty("--slot-opacity", String(Math.max(0.12, 1 - clampDist * 0.55)));
-      row.style.setProperty("--slot-blur", `${Math.min(dist, 2) * 0.7}px`);
+      row.style.setProperty("--slot-scale", String(1 - away * 0.2));
+      // Baris tepi dipudarkan extra agar tidak tampak "terpotong kotak".
+      const cy = half + y;
+      const rh = row.getBoundingClientRect().height || h;
+      const over = Math.abs(cy - half) + rh / 2 - half;
+      const edge = over > 0 ? Math.max(0, 1 - over / (rh * 0.8)) : 1;
+      const baseAway = Math.max(0.08, 1 - away * 0.5);
+      row.style.setProperty("--slot-opacity", String(baseAway * edge));
+      row.style.setProperty("--slot-blur", `${Math.min(dist, 2) * 0.6 + (edge < 1 ? (1 - edge) * 1.4 : 0)}px`);
       row.dataset.slot = dist === 0 ? "center" : dist === 1 ? "near" : "back";
       row.style.zIndex = String(100 - Math.min(Math.round(dist * 10), 90));
       row.classList.toggle("is-focused", i === menuFocusIndex);
-      if (i === menuFocusIndex) {
-        row.setAttribute("aria-current", "true");
-      } else {
-        row.removeAttribute("aria-current");
-      }
+      if (i === menuFocusIndex) row.setAttribute("aria-current", "true");
+      else row.removeAttribute("aria-current");
     });
-    if (windowEl) {
-      windowEl.style.height = `${h * 1.55}px`;
-      windowEl.style.setProperty("--row-h", `${h}px`);
-    }
+
     list.dataset.centered = String(menuFocusIndex);
   }
 
@@ -216,8 +268,19 @@ function initMenu() {
     if (next === menuFocusIndex && list.dataset.ready === "1") return false;
     menuFocusIndex = next;
     list.dataset.ready = "1";
+    // Kunci transisi dulu, ukur jendela, baru lepas: mencegah pengukuran
+    // saat baris masih memantul (bisa merusak jendela di layar pendek).
+    list.classList.add("is-measuring");
     layout();
+    list.classList.remove("is-measuring");
     rows[menuFocusIndex]?.focus({ preventScroll: true });
+    // URL ikut item terpilih agar kembali dari layar lain mereset slot ke
+    // tech stack kalau yang terakhir dipilih tech stack.
+    const slug = rows[menuFocusIndex]?.dataset.screen;
+    markMenuReturn(slug);
+    if (window.location.hash !== `#menu-${slug}`) {
+      window.history.replaceState(null, "", `#menu-${slug}`);
+    }
     return true;
   }
 
@@ -286,7 +349,8 @@ function initMenu() {
 
   registerEnter("menu", () => {
     setPageDots(0, -1);
-    highlightRow(0);
+    // Bukan reset ke PROFILE: Enter membuka item yang ada di slot.
+    if (!list.dataset.ready) highlightRow(menuFocusIndex);
     staggerIn(list, ".menu-row", 5);
     layout();
   });
@@ -298,7 +362,15 @@ function initMenu() {
   if (document.fonts?.ready) document.fonts.ready.then(() => layout());
 
   layout();
-
+  // Dipakai back() agar slot mengikuti URL (#menu-<slug>) saat menu dibuka.
+  window.refreshMenuSlot = () => {
+    const fromHash = screenFromHash(window.location.hash);
+    const idx = rows.findIndex((r) => r.dataset.screen === fromHash);
+    if (idx >= 0) {
+      menuFocusIndex = idx;
+      layout();
+    }
+  };
 
   // Glitch headline interactivity (hover & loop) dari portofolio lama
   const glitchEl = document.getElementById("glitchHeadline");
@@ -830,8 +902,17 @@ function updateChrome(screen) {
   document.body.dataset.screen = screen;
 }
 
+// Menu mengingat layar terakhir: #menu-tech, bukan #menu. Entri riwayat
+// "menu" diganti (replace) saat memilih, sehingga tombol MENU/Back tidak
+// memunculkan riwayat lama setelah keluar-masuk layar.
+let menuReturnSlug = "profile";
+
+function hashForScreenWithMemory(screen) {
+  return screen === "menu" && menuReturnSlug ? `#menu-${menuReturnSlug}` : hashForScreen(screen);
+}
+
 function updateHash(screen, replace) {
-  const hash = hashForScreen(screen);
+  const hash = hashForScreenWithMemory(screen);
   if (window.location.hash === hash) return;
   if (replace) {
     window.history.replaceState(null, "", hash);
@@ -866,6 +947,7 @@ async function setScreen(next, { silent = false, direction = "forward" } = {}) {
 
     current = next;
     updateChrome(next);
+    window.__onScreenChanged?.(next);
 
     if (!silent) playSfx(direction === "back" ? "back" : "next");
     focusHeading(nextEl);
@@ -882,12 +964,18 @@ export async function go(screen, options = {}) {
   const { replace = false, silent = false, direction } = options;
   const target = document.getElementById(`screen-${screen}`) ? screen : "menu";
   if (target === current) {
-    if (!silent) updateHash(target, replace);
+    if (!silent) {
+      updateHash(target, replace);
+      if (target === "menu") window.refreshMenuSlot?.();
+    }
     return true;
   }
   const dir = direction || (target === "menu" ? "back" : "forward");
   const moved = await setScreen(target, { silent, direction: dir });
-  if (moved) updateHash(target, replace);
+  if (moved) {
+    updateHash(target, replace);
+    if (target === "menu") window.refreshMenuSlot?.();
+  }
   return moved;
 }
 
@@ -897,11 +985,14 @@ export function back() {
     return;
   }
   if (current === "menu" || isNavLocked()) return;
-  if (historyDepth > 0) {
-    playSfx("back");
-    window.history.back();
-    return;
-  }
+  playSfx("back");
+  // Kembali ke item yang sedang dibuka: entri menu yang di bawah layar
+  // saat ini menggantikan tempatnya (replace), jadi tombol browser, MENU,
+  // dan Escape sama-sama mendarat di item itu, tanpa menambah riwayat.
+  const entry = menuReturnSlug || current || "profile";
+  menuReturnSlug = entry;
+  historyDepth = 0;
+  window.history.replaceState(null, "", `#menu-${entry}`);
   go("menu", { direction: "back", replace: true });
 }
 
@@ -1058,6 +1149,9 @@ export function initRouter() {
   window.addEventListener("keydown", onGlobalKeydown);
   window.addEventListener("popstate", onPopState);
   window.addEventListener("hashchange", routeFromLocation);
+  window.__onScreenChanged = (next) => {
+    if (next !== "menu") markMenuReturn(next);
+  };
   initSwipe();
 
   const initial = screenFromHash(window.location.hash);
@@ -1071,6 +1165,7 @@ export function initRouter() {
     initialEl.setAttribute("aria-hidden", "false");
   }
   current = initial;
+  if (initial !== "menu") menuReturnSlug = initial;
   updateChrome(initial);
   if (window.location.hash !== hashForScreen(initial)) {
     window.history.replaceState(null, "", hashForScreen(initial));
